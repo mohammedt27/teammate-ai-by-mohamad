@@ -1,23 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+import { createFileRoute } from '@tanstack/react-router';
+import { LandingPage } from '@/components/landing/landing-page';
+export const Route = createFileRoute('/')({
+ head:()=>({meta:[
+  {title:'TEAMMATE AI — لا تبنِ مشروعك وحدك'},
+  {name:'description',content:'اعثر على الأشخاص المناسبين، كوّن فريقك، وحوّل أفكارك إلى مشاريع حقيقية مع TEAMMATE AI.'},
+  {property:'og:title',content:'TEAMMATE AI — لا تبنِ مشروعك وحدك'},
+  {property:'og:description',content:'منصة تجمع الطلاب والمطورين والمبتكرين لاكتشاف المشاريع وتكوين فرق متكاملة.'},
+  {property:'og:type',content:'website'},
+  {name:'twitter:card',content:'summary_large_image'},
+ ]}),
+ component:LandingPage,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
