@@ -32,3 +32,4 @@ use the editor.
 ## Application architecture
 - Keep the landing experience in reusable frontend sections with bilingual copy and typed demonstration projects; this isolates future service integration without simulating authentication.
 - Use explicit preview dialogs for unavailable account and team actions; no credentials or user data are collected until real services are connected.
+- Centralize scroll parallax, ambient motion, and interactive card motion in `src/components/motion/` using a single rAF scroll loop and CSS custom properties so animations stay GPU-composited, mobile-dampened, and reduced-motion safe without extra dependencies.

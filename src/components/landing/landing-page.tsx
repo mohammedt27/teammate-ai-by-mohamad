@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import networkImage from "@/assets/team-network.jpg";
+import { AmbientBackdrop, ParallaxLayer, TiltCard, useScrollProgress } from "@/components/motion";
 import { copy, defaultLanguage, type Language } from "./content";
 import { NetworkVisualization } from "./network-visual";
 import { ProductPreview } from "./product-preview";
@@ -109,6 +110,7 @@ export function LandingPage() {
   const [menu, setMenu] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState("home");
   const [dialog, setDialog] = useState<"account" | "contact" | null>(null);
+  const { scrolled, barRef } = useScrollProgress();
   const t = copy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
 
@@ -116,6 +118,26 @@ export function LandingPage() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const sections = anchors
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveAnchor(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 },
+    );
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleLanguage = () => setLanguage((value) => (value === "ar" ? "en" : "ar"));
   const discover = () => {
@@ -131,7 +153,8 @@ export function LandingPage() {
 
   return (
     <div dir={language === "ar" ? "rtl" : "ltr"}>
-      <header className="site-header">
+      <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+        <div ref={barRef} className="scroll-progress-bar" aria-hidden="true" />
         <div className="shell header-inner">
           <Brand />
           <nav
@@ -185,14 +208,17 @@ export function LandingPage() {
 
       <main>
         <section className="hero" id="home">
-          <img
-            className="hero-art"
-            src={networkImage}
-            width={1536}
-            height={1024}
-            alt=""
-            fetchPriority="high"
-          />
+          <ParallaxLayer speed="background" maxOffset={36} className="hero-art-layer" ariaHidden>
+            <img
+              className="hero-art"
+              src={networkImage}
+              width={1536}
+              height={1024}
+              alt=""
+              fetchPriority="high"
+            />
+          </ParallaxLayer>
+          <AmbientBackdrop variant="hero" />
           <div className="ambient-orb orb-one" aria-hidden="true" />
           <div className="ambient-orb orb-two" aria-hidden="true" />
           <div className="shell hero-layout">
@@ -223,7 +249,9 @@ export function LandingPage() {
               </p>
             </div>
             <div className="hero-network">
-              <NetworkVisualization language={language} />
+              <ParallaxLayer speed="cardSubtle" maxOffset={24}>
+                <NetworkVisualization language={language} />
+              </ParallaxLayer>
             </div>
           </div>
         </section>
@@ -269,6 +297,7 @@ export function LandingPage() {
         </section>
 
         <section className="section features-section" id="features">
+          <AmbientBackdrop variant="section" />
           <div className="shell">
             <Reveal>
               <SectionHeading
@@ -291,6 +320,7 @@ export function LandingPage() {
         <ProjectExplorer language={language} />
 
         <section className="section about-section" id="about">
+          <AmbientBackdrop variant="section" />
           <div className="shell about-grid">
             <Reveal>
               <div className="about-copy">
@@ -317,19 +347,21 @@ export function LandingPage() {
               </div>
             </Reveal>
             <Reveal delay={120}>
-              <article className="founder-card">
-                <div className="founder-monogram" dir="ltr">
-                  MT
-                  <span />
-                </div>
-                <span className="eyebrow">{t.founderLabel}</span>
-                <h3 dir="auto">{t.founderName}</h3>
-                <strong>{t.founderRole}</strong>
-                <p>{t.founderText}</p>
-                <span className="founder-signature" dir="ltr">
-                  TEAMMATE AI · 2026
-                </span>
-              </article>
+              <TiltCard maxDeg={3.5}>
+                <article className="founder-card">
+                  <div className="founder-monogram" dir="ltr">
+                    MT
+                    <span />
+                  </div>
+                  <span className="eyebrow">{t.founderLabel}</span>
+                  <h3 dir="auto">{t.founderName}</h3>
+                  <strong>{t.founderRole}</strong>
+                  <p>{t.founderText}</p>
+                  <span className="founder-signature" dir="ltr">
+                    TEAMMATE AI · 2026
+                  </span>
+                </article>
+              </TiltCard>
             </Reveal>
           </div>
         </section>
@@ -350,48 +382,51 @@ export function LandingPage() {
       </main>
 
       <footer className="footer shell">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <Brand />
-            <p>{t.tagline}</p>
+        <AmbientBackdrop variant="footer" />
+        <Reveal>
+          <div className="footer-main">
+            <div className="footer-brand">
+              <Brand />
+              <p>{t.tagline}</p>
+            </div>
+            <div className="footer-column">
+              <h3>{language === "ar" ? "المنصة" : "Platform"}</h3>
+              <nav
+                className="footer-links"
+                aria-label={language === "ar" ? "روابط التذييل" : "Footer navigation"}
+              >
+                {t.nav.map((item, index) => (
+                  <a key={item} href={`#${anchors[index]}`}>
+                    {item}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div className="footer-column">
+              <h3>{t.aboutLabel}</h3>
+              <p>{t.footerAbout}</p>
+            </div>
+            <div className="footer-column">
+              <h3>{t.contact}</h3>
+              <button className="footer-contact" onClick={() => setDialog("contact")}>
+                <Mail />
+                {t.contactPlaceholder}
+              </button>
+              <h3 className="footer-language-label">{t.language}</h3>
+              <Button variant="quiet" size="sm" onClick={toggleLanguage}>
+                <Globe2 />
+                {t.languageAction}
+              </Button>
+            </div>
           </div>
-          <div className="footer-column">
-            <h3>{language === "ar" ? "المنصة" : "Platform"}</h3>
-            <nav
-              className="footer-links"
-              aria-label={language === "ar" ? "روابط التذييل" : "Footer navigation"}
-            >
-              {t.nav.map((item, index) => (
-                <a key={item} href={`#${anchors[index]}`}>
-                  {item}
-                </a>
-              ))}
-            </nav>
+          <div className="footer-bottom">
+            <div>
+              <span>{t.rights}</span>
+              <span dir="ltr">{t.rightsEnglish}</span>
+            </div>
+            <strong dir="ltr">{t.founderCopyright}</strong>
           </div>
-          <div className="footer-column">
-            <h3>{t.aboutLabel}</h3>
-            <p>{t.footerAbout}</p>
-          </div>
-          <div className="footer-column">
-            <h3>{t.contact}</h3>
-            <button className="footer-contact" onClick={() => setDialog("contact")}>
-              <Mail />
-              {t.contactPlaceholder}
-            </button>
-            <h3 className="footer-language-label">{t.language}</h3>
-            <Button variant="quiet" size="sm" onClick={toggleLanguage}>
-              <Globe2 />
-              {t.languageAction}
-            </Button>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <div>
-            <span>{t.rights}</span>
-            <span dir="ltr">{t.rightsEnglish}</span>
-          </div>
-          <strong dir="ltr">{t.founderCopyright}</strong>
-        </div>
+        </Reveal>
       </footer>
 
       <Dialog

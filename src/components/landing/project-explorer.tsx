@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, BrainCircuit, FlaskConical, Leaf, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { TiltCard } from "@/components/motion";
 import { copy, filterProjects, type Language, type Project, type ProjectFilter } from "./content";
 import { Reveal } from "./motion";
 
@@ -11,42 +12,49 @@ function ProjectCard({
   project,
   language,
   onSelect,
+  index,
 }: {
   project: Project;
   language: Language;
   onSelect: (project: Project) => void;
+  index: number;
 }) {
   const t = copy[language];
   const Icon = project.type === "ai" ? BrainCircuit : project.type === "green" ? Leaf : Users;
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
   return (
-    <article className="project-card">
-      <div className="project-top">
-        <span className="project-icon">
-          <Icon size={24} />
-        </span>
-        <span className="project-status">{t.recruiting}</span>
-      </div>
-      <h3>{project.name[language]}</h3>
-      <p>{project.description[language]}</p>
-      <div className="tags" dir="ltr">
-        {project.skills.map((skill) => (
-          <span className="tag" key={skill}>
-            {skill}
+    <TiltCard>
+      <article
+        className="project-card"
+        style={{ "--card-stagger": `${index * 70}ms` } as CSSProperties}
+      >
+        <div className="project-top">
+          <span className="project-icon">
+            <Icon size={24} />
           </span>
-        ))}
-      </div>
-      <div className="project-bottom">
-        <span className="team-size">
-          <Users size={15} />
-          {project.members} {t.members}
-        </span>
-        <Button variant="ghost" onClick={() => onSelect(project)}>
-          {t.details}
-          <Arrow size={14} />
-        </Button>
-      </div>
-    </article>
+          <span className="project-status">{t.recruiting}</span>
+        </div>
+        <h3>{project.name[language]}</h3>
+        <p>{project.description[language]}</p>
+        <div className="tags" dir="ltr">
+          {project.skills.map((skill) => (
+            <span className="tag" key={skill}>
+              {skill}
+            </span>
+          ))}
+        </div>
+        <div className="project-bottom">
+          <span className="team-size">
+            <Users size={15} />
+            {project.members} {t.members}
+          </span>
+          <Button variant="ghost" onClick={() => onSelect(project)}>
+            {t.details}
+            <Arrow size={14} />
+          </Button>
+        </div>
+      </article>
+    </TiltCard>
   );
 }
 
@@ -87,12 +95,13 @@ export function ProjectExplorer({ language }: { language: Language }) {
         </div>
       </Reveal>
       <div className="projects" key={`${language}-${filter}`} aria-live="polite">
-        {visibleProjects.map((project) => (
+        {visibleProjects.map((project, index) => (
           <ProjectCard
             key={project.id}
             project={project}
             language={language}
             onSelect={setSelected}
+            index={index}
           />
         ))}
       </div>
