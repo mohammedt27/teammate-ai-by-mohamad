@@ -1,29 +1,36 @@
-# Welcome to your Lovable project
+# TEAMMATE AI
 
-This project was built with [Lovable](https://lovable.dev).
+TEAMMATE AI is an Arabic-first, bilingual landing experience for an independently developed collaboration platform. It introduces project discovery, skills-based teammate matching, university communities, and balanced team formation.
 
-## Build with Lovable
+## Founder and ownership
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+**Mohammed Tareq (محمد طارق)** — Founder, Original Creator, and Product Owner of TEAMMATE AI.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+The founder attribution is a permanent branding and authorship requirement. It appears in the About section, website footer, and route metadata and must remain present in future design improvements.
+
+© 2026 TEAMMATE AI. All rights reserved.
+
+Created and founded by Mohammed Tareq.
+
+## Experience
+
+- Arabic RTL by default, with an English LTR switch.
+- Responsive dark interface built with semantic design tokens.
+- Interactive collaboration network, expandable feature panels, project filters, and project detail dialogs.
+- Demonstration dashboard with selectable teammate profiles, matching scores, and team composition.
+- Scroll-triggered motion and reduced-motion support.
+- Honest preview dialogs for unavailable account and contact actions; no credentials or personal data are collected.
+
+All projects, profiles, scores, and recommendations shown in the interface are demonstration data. No live AI analysis, authentication, backend, or official contact service is connected.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+The project uses TanStack Start, React, TypeScript, Tailwind CSS v4, and Vitest.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
+bun test
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+The landing experience is organized into reusable sections under `src/components/landing/`. Bilingual content and typed demonstration data live in `content.ts`; presentation tokens and motion styles live in `src/styles.css`. The structure is ready for future service integration without simulating unavailable functionality.
