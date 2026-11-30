@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultLanguage, filterProjects, projects, teammates } from "./content";
+import { copy, defaultLanguage, filterProjects, projects, teammates } from "./content";
 
 describe("Landing page requirements", () => {
   it("defaults to Arabic", () => {
@@ -37,5 +37,25 @@ describe("Landing page requirements", () => {
       expect(person.match).toBeGreaterThanOrEqual(0);
       expect(person.match).toBeLessThanOrEqual(100);
     }
+  });
+
+  it("includes required About Us, Vision, Mission, Founder, IP, and copyright details in both languages", () => {
+    for (const lang of ["ar", "en"] as const) {
+      const t = copy[lang];
+      expect(t.founderName).toContain("Mohammed Tareq");
+      expect(t.founderName).toContain("محمد طارق");
+      expect(t.visionText.length).toBeGreaterThan(20);
+      expect(t.missionText.length).toBeGreaterThan(20);
+      expect(t.ipItems).toHaveLength(5);
+      expect(t.ipRestriction.length).toBeGreaterThan(20);
+      expect(t.ipThirdParty.length).toBeGreaterThan(20);
+      expect(t.rightsEnglish).toBe("© 2026 TEAMMATE AI. All Rights Reserved.");
+      expect(t.founderCopyright).toBe("Created, Designed & Developed by Mohammed Tareq.");
+    }
+    expect(copy.en.tagline).toBe("Find Your People. Build Something Greater.");
+    expect(copy.en.aboutPhilosophy).toBe(
+      "Great ideas become greater when the right people work together.",
+    );
+    expect(copy.en.founderRole).toBe("Founder, Creator & Project Developer");
   });
 });

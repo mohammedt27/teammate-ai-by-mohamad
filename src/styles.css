@@ -26,6 +26,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--foreground);
   --color-blue: var(--blue);
+  --color-cyan: var(--cyan);
   --color-mint: var(--mint);
   --color-overlay: var(--overlay);
   --radius-sm: 4px;
@@ -48,6 +49,7 @@
   --accent: oklch(0.275 0.065 286);
   --border: oklch(0.38 0.045 273 / 0.48);
   --blue: oklch(0.623 0.214 259.8);
+  --cyan: oklch(0.75 0.14 212);
   --mint: oklch(0.78 0.14 166);
   --destructive: oklch(0.65 0.21 25);
   --overlay: oklch(0.08 0.025 264 / 0.88);
@@ -1605,62 +1607,192 @@
   border-block: 1px solid var(--border);
   background: var(--panel-gradient);
 }
-.about-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: 70px;
+.about-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
 }
-.about-copy h2 {
-  max-width: 550px;
-  font-size: 34px;
+.about-intro {
+  max-width: 820px;
+}
+.about-headline {
+  font-size: 38px;
   font-weight: 600;
-  line-height: 1.55;
-  margin: 13px 0 18px;
+  line-height: 1.45;
+  margin: 14px 0 18px;
+  letter-spacing: -0.01em;
 }
-.about-copy > p {
-  max-width: 620px;
+.about-lead-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.about-lead {
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.95;
+}
+.about-story {
   color: var(--muted-foreground);
   font-size: 14px;
-  line-height: 2.05;
+  line-height: 2;
 }
-.about-values {
+.about-philosophy {
+  margin-top: 26px;
+  padding: 20px 24px;
+  border: 1px solid color-mix(in oklch, var(--primary) 34%, var(--border));
+  border-radius: 16px;
+  background: linear-gradient(
+    125deg,
+    color-mix(in oklch, var(--primary) 12%, var(--card)),
+    color-mix(in oklch, var(--cyan) 7%, var(--card))
+  );
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   flex-wrap: wrap;
-  gap: 14px 22px;
-  margin-top: 25px;
 }
-.about-values span {
+.about-philosophy-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.about-philosophy-label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--foreground);
+  gap: 6px;
+  color: var(--cyan);
   font-size: 11px;
+  font-weight: 500;
 }
-.about-values svg {
-  width: 14px;
-  color: var(--mint);
+.about-philosophy blockquote {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.7;
 }
-.founder-card {
+.about-tagline-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--cyan) 42%, var(--border));
+  background: color-mix(in oklch, var(--background) 65%, transparent);
+  color: var(--foreground);
+  font: 600 11px/1.3 var(--font-brand);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.about-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.about-pillar-wrap {
+  height: 100%;
+}
+.about-pillar {
   position: relative;
   overflow: hidden;
-  padding: 30px;
+  height: 100%;
+  padding: 28px;
   border: 1px solid var(--border);
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--card) 82%, transparent);
+  transition:
+    transform 320ms var(--ease-premium),
+    border-color 320ms var(--ease-premium),
+    box-shadow 320ms var(--ease-premium);
+}
+.about-pillar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--cyan));
+  opacity: 0.55;
+  transition: opacity 320ms var(--ease-premium);
+}
+.about-pillar--mission::before {
+  background: linear-gradient(90deg, var(--cyan), var(--primary));
+}
+.about-pillar:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow: var(--brand-shadow);
+}
+.about-pillar:hover::before {
+  opacity: 1;
+}
+.about-pillar-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.about-pillar-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--primary) 45%, var(--border));
+  background: color-mix(in oklch, var(--primary) 16%, var(--background));
+  color: var(--primary);
+  flex: 0 0 auto;
+}
+.about-pillar--mission .about-pillar-icon {
+  border-color: color-mix(in oklch, var(--cyan) 45%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 14%, var(--background));
+  color: var(--cyan);
+}
+.about-pillar h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+.about-pillar p {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.95;
+}
+.founder-showcase {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) 1.35fr;
+  gap: 36px;
+  align-items: center;
+  padding: 34px;
+  border: 1px solid color-mix(in oklch, var(--primary) 35%, var(--border));
   border-radius: 20px;
   background: color-mix(in oklch, var(--card) 86%, transparent);
   box-shadow: var(--brand-shadow);
 }
-.founder-card::after {
+.founder-showcase::after {
   content: "";
   position: absolute;
-  width: 170px;
-  height: 170px;
-  top: -100px;
+  width: 220px;
+  height: 220px;
+  top: -120px;
   inset-inline-end: -80px;
   border-radius: 50%;
-  background: var(--primary);
-  filter: blur(75px);
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  filter: blur(85px);
   opacity: 0.16;
+  pointer-events: none;
+}
+.founder-identity {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline-end: 28px;
+  border-inline-end: 1px solid var(--border);
 }
 .founder-monogram {
   position: relative;
@@ -1668,10 +1800,14 @@
   height: 64px;
   display: grid;
   place-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   border: 1px solid color-mix(in oklch, var(--primary) 65%, var(--border));
   border-radius: 18px;
-  background: var(--accent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--primary) 28%, var(--background)),
+    color-mix(in oklch, var(--cyan) 16%, var(--accent))
+  );
   color: var(--foreground);
   font: 700 21px var(--font-brand);
 }
@@ -1685,31 +1821,148 @@
   border-radius: 50%;
   background: var(--mint);
 }
-.founder-card h3 {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.7;
-  margin: 9px 0 4px;
+.founder-identity h3 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 8px 0 4px;
 }
-.founder-card > strong {
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 500;
+.founder-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
 }
-.founder-card > p {
-  margin-top: 16px;
+.founder-name-alt-wrap {
+  display: inline-block;
+}
+.founder-name-alt {
   color: var(--muted-foreground);
+  font-size: 16px;
+  font-weight: 500;
+}
+.founder-role {
+  color: var(--cyan);
   font-size: 12px;
+  font-weight: 500;
+}
+.founder-narrative {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.founder-lead {
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.95;
+}
+.founder-bio {
+  color: var(--muted-foreground);
+  font-size: 13.5px;
   line-height: 1.95;
 }
 .founder-signature {
   display: block;
-  margin-top: 24px;
-  padding-top: 17px;
+  width: 100%;
+  margin-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
   color: var(--muted-foreground);
   font: 500 9px var(--font-brand);
   letter-spacing: 0.12em;
+}
+.ip-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: color-mix(in oklch, var(--background) 62%, var(--card));
+  transition: border-color 300ms var(--ease-premium);
+}
+.ip-panel:hover {
+  border-color: color-mix(in oklch, var(--cyan) 42%, var(--border));
+}
+.ip-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ip-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--cyan) 45%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 12%, var(--background));
+  color: var(--cyan);
+  flex: 0 0 auto;
+}
+.ip-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.ip-intro {
+  color: var(--muted-foreground);
+  font-size: 13.5px;
+  line-height: 1.9;
+  max-width: 780px;
+}
+.ip-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.ip-list > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.ip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--card) 72%, transparent);
+  color: var(--foreground);
+  font-size: 12.5px;
+  line-height: 1.7;
+  transition:
+    border-color 240ms var(--ease-premium),
+    transform 240ms var(--ease-premium);
+}
+.ip-item:hover {
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  transform: translateY(-2px);
+}
+.ip-item svg {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  color: var(--cyan);
+}
+.ip-notices {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ip-notices p {
+  color: var(--foreground);
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+.ip-notices .ip-third-party {
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
 .final-section {
   position: relative;
@@ -1846,7 +2099,12 @@
 }
 [dir="ltr"] .hero-subtitle,
 [dir="ltr"] .section-heading p,
-[dir="ltr"] .about-copy > p {
+[dir="ltr"] .about-lead,
+[dir="ltr"] .about-story,
+[dir="ltr"] .about-pillar p,
+[dir="ltr"] .founder-lead,
+[dir="ltr"] .founder-bio,
+[dir="ltr"] .ip-intro {
   line-height: 1.75;
 }
 
@@ -1861,6 +2119,46 @@
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+.word-reveal-unit {
+  display: inline;
+}
+.word-reveal-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition:
+    opacity 580ms var(--ease-premium),
+    transform 580ms var(--ease-premium),
+    filter 580ms var(--ease-premium);
+  transition-delay: var(--word-delay, 0ms);
+  will-change: transform, opacity, filter;
+}
+.word-reveal.is-visible .word-reveal-word {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+.text-reveal {
+  opacity: 0;
+  transition:
+    opacity 620ms var(--ease-premium),
+    transform 620ms var(--ease-premium),
+    filter 620ms var(--ease-premium);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.text-reveal--fade-up {
+  transform: translateY(18px);
+}
+.text-reveal--blur {
+  transform: translateY(10px);
+  filter: blur(6px);
+}
+.text-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
 }
 @keyframes appear {
   from {
@@ -2109,24 +2407,21 @@
   .projects {
     grid-template-columns: repeat(2, 1fr);
   }
-  .about-grid {
+  .about-pillars {
     grid-template-columns: 1fr;
-    gap: 38px;
   }
-  .about-copy {
-    text-align: center;
+  .founder-showcase {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
-  .about-copy h2,
-  .about-copy > p {
-    margin-inline: auto;
+  .founder-identity {
+    padding-inline-end: 0;
+    padding-bottom: 20px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
   }
-  .about-values {
-    justify-content: center;
-  }
-  .founder-card {
-    max-width: 560px;
-    width: 100%;
-    margin-inline: auto;
+  .ip-list {
+    grid-template-columns: 1fr;
   }
   .footer-main {
     grid-template-columns: repeat(2, 1fr);
@@ -2388,17 +2683,24 @@
     min-height: 0;
     font-size: 12px;
   }
-  .about-copy h2 {
+  .about-headline {
     font-size: 27px;
   }
-  .about-copy > p {
-    font-size: 12px;
+  .about-lead,
+  .about-story,
+  .founder-lead {
+    font-size: 13px;
   }
-  .about-values {
-    gap: 12px;
+  .about-philosophy {
+    padding: 18px;
   }
-  .founder-card {
-    padding: 24px;
+  .about-tagline-pill {
+    white-space: normal;
+  }
+  .about-pillar,
+  .founder-showcase,
+  .ip-panel {
+    padding: 22px;
   }
   .final-section {
     padding-block: 55px;
@@ -2464,9 +2766,12 @@
     transition: none !important;
   }
   .reveal,
+  .text-reveal,
+  .word-reveal-word,
   .parallax-layer,
   .tilt-card > * {
     opacity: 1;
     transform: none !important;
+    filter: none !important;
   }
 }

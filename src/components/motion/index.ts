@@ -16,4 +16,5 @@ export { ParallaxLayer } from "./parallax";
 export { useScrollProgress } from "./use-scroll-progress";
 export { AmbientBackdrop, type AmbientVariant } from "./ambient-backdrop";
 export { TiltCard, StepTransition } from "./interactive";
+export { WordReveal, TextReveal } from "./text-reveal";
 export { Reveal, AnimatedNumber } from "@/components/landing/motion";

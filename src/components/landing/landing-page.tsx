@@ -13,7 +13,6 @@ import {
   Layers3,
   Network,
   BrainCircuit,
-  Leaf,
   Menu,
   X,
   Globe2,
@@ -21,13 +20,13 @@ import {
   ChevronDown,
   Handshake,
   Mail,
-  Fingerprint,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import networkImage from "@/assets/team-network.jpg";
-import { AmbientBackdrop, ParallaxLayer, TiltCard, useScrollProgress } from "@/components/motion";
+import { AmbientBackdrop, ParallaxLayer, useScrollProgress } from "@/components/motion";
 import { copy, defaultLanguage, type Language } from "./content";
+import { AboutSection } from "./about-section";
 import { NetworkVisualization } from "./network-visual";
 import { ProductPreview } from "./product-preview";
 import { ProjectExplorer } from "./project-explorer";
@@ -319,52 +318,7 @@ export function LandingPage() {
         <ProductPreview language={language} />
         <ProjectExplorer language={language} />
 
-        <section className="section about-section" id="about">
-          <AmbientBackdrop variant="section" />
-          <div className="shell about-grid">
-            <Reveal>
-              <div className="about-copy">
-                <span className="eyebrow">
-                  <Fingerprint size={14} />
-                  {t.aboutLabel}
-                </span>
-                <h2>{t.aboutTitle}</h2>
-                <p>{t.aboutText}</p>
-                <div className="about-values">
-                  <span>
-                    <Check />
-                    {language === "ar" ? "استقلالية المنتج" : "Independent product"}
-                  </span>
-                  <span>
-                    <Check />
-                    {language === "ar" ? "تعاون هادف" : "Meaningful collaboration"}
-                  </span>
-                  <span>
-                    <Check />
-                    {language === "ar" ? "فرق متكاملة" : "Balanced teams"}
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={120}>
-              <TiltCard maxDeg={3.5}>
-                <article className="founder-card">
-                  <div className="founder-monogram" dir="ltr">
-                    MT
-                    <span />
-                  </div>
-                  <span className="eyebrow">{t.founderLabel}</span>
-                  <h3 dir="auto">{t.founderName}</h3>
-                  <strong>{t.founderRole}</strong>
-                  <p>{t.founderText}</p>
-                  <span className="founder-signature" dir="ltr">
-                    TEAMMATE AI · 2026
-                  </span>
-                </article>
-              </TiltCard>
-            </Reveal>
-          </div>
-        </section>
+        <AboutSection language={language} />
 
         <section className="final-section">
           <div className="shell">

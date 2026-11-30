@@ -13,7 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "author", content: "Mohammed Tareq — Founder and Original Creator of TEAMMATE AI" },
       {
         name: "copyright",
-        content: "© 2026 TEAMMATE AI. All rights reserved. Created and founded by Mohammed Tareq.",
+        content:
+          "© 2026 TEAMMATE AI. All Rights Reserved. Created, Designed & Developed by Mohammed Tareq.",
       },
       { property: "og:title", content: "TEAMMATE AI — لا تبنِ مشروعك وحدك" },
       {
