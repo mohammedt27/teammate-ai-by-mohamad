@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { computeScrollProgress } from "./motion-config";
 
 export function useScrollProgress() {
   const [scrolled, setScrolled] = useState(false);
@@ -10,9 +11,14 @@ export function useScrollProgress() {
       frame = 0;
       const y = window.scrollY;
       setScrolled(y > 24);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(Math.max(y / max, 0), 1) : 0;
-      barRef.current?.style.setProperty("--scroll-progress", String(progress));
+      const progress = computeScrollProgress(
+        y,
+        document.documentElement.scrollHeight,
+        window.innerHeight,
+      );
+      const value = String(progress);
+      barRef.current?.style.setProperty("--scroll-progress", value);
+      document.documentElement.style.setProperty("--scroll-progress", value);
     };
     const onScroll = () => {
       if (frame === 0) frame = window.requestAnimationFrame(update);
@@ -24,6 +30,7 @@ export function useScrollProgress() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame !== 0) window.cancelAnimationFrame(frame);
+      document.documentElement.style.removeProperty("--scroll-progress");
     };
   }, []);
 

@@ -8,13 +8,17 @@ export {
   clamp,
   computeParallaxOffset,
   computeTiltAngles,
+  computePointerOffset,
+  computeScrollProgress,
   prefersReducedMotion,
   isCompactViewport,
   type ParallaxSpeedKey,
 } from "./motion-config";
 export { ParallaxLayer } from "./parallax";
 export { useScrollProgress } from "./use-scroll-progress";
+export { usePointerAtmosphere } from "./use-pointer-atmosphere";
 export { AmbientBackdrop, type AmbientVariant } from "./ambient-backdrop";
+export { FloatingObjects, type FloatingSceneVariant } from "./floating-objects";
 export { TiltCard, StepTransition } from "./interactive";
 export { WordReveal, TextReveal } from "./text-reveal";
 export { Reveal, AnimatedNumber } from "@/components/landing/motion";

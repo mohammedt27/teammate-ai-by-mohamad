@@ -21,6 +21,40 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+export function computeScrollProgress(
+  scrollY: number,
+  scrollHeight: number,
+  viewportHeight: number,
+): number {
+  const max = scrollHeight - viewportHeight;
+  if (max <= 0) return 0;
+  return Math.round(clamp(scrollY / max, 0, 1) * 10000) / 10000;
+}
+
+export function computePointerOffset({
+  clientX,
+  clientY,
+  viewportWidth,
+  viewportHeight,
+  reducedMotion = false,
+}: {
+  clientX: number;
+  clientY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  reducedMotion?: boolean;
+}): { x: number; y: number } {
+  if (reducedMotion || viewportWidth <= 0 || viewportHeight <= 0) {
+    return { x: 0, y: 0 };
+  }
+  const nx = clamp(clientX / viewportWidth, 0, 1) * 2 - 1;
+  const ny = clamp(clientY / viewportHeight, 0, 1) * 2 - 1;
+  return {
+    x: Math.round(nx * 1000) / 1000 || 0,
+    y: Math.round(ny * 1000) / 1000 || 0,
+  };
+}
+
 /**
  * Computes a bounded vertical parallax offset in pixels relative to an element's
  * distance from the viewport center. Returns 0 when motion is reduced.
