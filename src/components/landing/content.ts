@@ -6,7 +6,7 @@ export const defaultLanguage: Language = "ar";
 
 export const copy = {
   ar: {
-    nav: ["الرئيسية", "اكتشف المشاريع", "كيف تعمل المنصة؟", "عن المنصة"],
+    nav: ["الرئيسية", "رادار الابتكار", "اكتشف المشاريع", "كيف تعمل المنصة؟", "عن المنصة"],
     login: "تسجيل الدخول",
     signup: "إنشاء حساب",
     badge: "أفكار طموحة. أشخاص استثنائيون.",
@@ -181,7 +181,7 @@ export const copy = {
     skills: "المهارات المطلوبة",
   },
   en: {
-    nav: ["Home", "Discover projects", "How it works", "About"],
+    nav: ["Home", "Innovation Radar", "Discover projects", "How it works", "About"],
     login: "Log in",
     signup: "Sign up",
     badge: "Ambitious ideas. Exceptional people.",

@@ -31,6 +31,7 @@ import { NetworkVisualization } from "./network-visual";
 import { ProductPreview } from "./product-preview";
 import { ProjectExplorer } from "./project-explorer";
 import { Reveal } from "./motion";
+import { InnovationRadar } from "@/components/radar/innovation-radar";
 
 function Brand() {
   return (
@@ -48,7 +49,7 @@ function Brand() {
 const stepIcons = [Search, UserRoundSearch, Rocket];
 const featureIcons = [BrainCircuit, GraduationCap, Search, Users, Layers3, Handshake];
 const audienceIcons = [GraduationCap, Code2, Lightbulb, Rocket];
-const anchors = ["home", "projects", "how-it-works", "about"];
+const anchors = ["home", "innovation-radar", "projects", "how-it-works", "about"];
 
 function SectionHeading({
   label,
@@ -316,6 +317,7 @@ export function LandingPage() {
         </section>
 
         <ProductPreview language={language} />
+        <InnovationRadar language={language} onOpenPreview={() => setDialog("account")} />
         <ProjectExplorer language={language} />
 
         <AboutSection language={language} />
