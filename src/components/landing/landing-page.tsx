@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -174,6 +175,9 @@ export function LandingPage() {
                 {item}
               </a>
             ))}
+            <Link to="/digital-campus" onClick={() => setMenu(false)}>
+              {language === "ar" ? "الحرم الرقمي" : "Digital Campus"}
+            </Link>
           </nav>
           <div className="header-actions">
             <Button
@@ -356,6 +360,9 @@ export function LandingPage() {
                     {item}
                   </a>
                 ))}
+                <Link to="/digital-campus">
+                  {language === "ar" ? "الحرم الرقمي" : "Digital Campus"}
+                </Link>
               </nav>
             </div>
             <div className="footer-column">

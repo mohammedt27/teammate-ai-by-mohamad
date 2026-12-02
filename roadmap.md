@@ -9,3 +9,4 @@
 - [x] Expand the About Us experience with Vision, Mission, Founder & Creator story, Intellectual Property & Ownership section, updated copyright footer, and Text Reveal motion.
 - [x] Test interactions, content rules, RTL/LTR layouts, responsiveness, and reduced motion.
 - [x] Add interactive Innovation Radar section with holographic radar animation, 4 color-coded signal categories, live HUD/filters, detail inspector, synced discovery cards, and bilingual RTL/LTR responsive verification.
+- [ ] Add the source-faithful Digital Campus second-floor page and verify all 26 locations, search, navigation, bilingual layouts, and existing features.

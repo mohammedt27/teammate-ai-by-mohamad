@@ -33,3 +33,4 @@ use the editor.
 - Keep the landing experience in reusable frontend sections with bilingual copy and typed demonstration projects; this isolates future service integration without simulating authentication.
 - Use explicit preview dialogs for unavailable account and team actions; no credentials or user data are collected until real services are connected.
 - Centralize scroll parallax, ambient motion, and interactive card motion in `src/components/motion/` using a single rAF scroll loop and CSS custom properties so animations stay GPU-composited, mobile-dampened, and reduced-motion safe without extra dependencies.
+- Keep the campus drawing and its typed legend/coordinate overlays separate from the landing page; image-space SVG coordinates preserve alignment and the shared zoom library handles touch navigation without inferring architectural dimensions.
