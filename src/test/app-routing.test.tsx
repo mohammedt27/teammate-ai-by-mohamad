@@ -14,4 +14,9 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("keeps the dedicated campus page separate from the existing home page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/digital-campus").at(-1)?.routeId).toBe("/digital-campus");
+    expect(router.matchRoutes("/").at(-1)?.routeId).toBe("/");
+  });
 });
