@@ -33,6 +33,7 @@ import { ProductPreview } from "./product-preview";
 import { ProjectExplorer } from "./project-explorer";
 import { Reveal } from "./motion";
 import { InnovationRadar } from "@/components/radar/innovation-radar";
+import { HeroTypography, SignatureTypography } from "./living-typography";
 
 function Brand() {
   return (
@@ -231,11 +232,7 @@ export function LandingPage() {
                 <Sparkles size={13} />
                 {t.badge}
               </span>
-              <h1>
-                {t.headline}
-                <br />
-                <span>{t.emphasis}</span>
-              </h1>
+              <HeroTypography headline={t.headline} emphasis={t.emphasis} language={language} />
               <p className="hero-subtitle">{t.subtitle}</p>
               <div className="hero-actions">
                 <Button variant="hero" onClick={() => setDialog("account")}>
@@ -276,6 +273,8 @@ export function LandingPage() {
             </div>
           </div>
         </div>
+
+        <SignatureTypography language={language} />
 
         <section className="section shell" id="how-it-works">
           <Reveal>

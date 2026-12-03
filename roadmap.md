@@ -10,3 +10,4 @@
 - [x] Test interactions, content rules, RTL/LTR layouts, responsiveness, and reduced motion.
 - [x] Add interactive Innovation Radar section with holographic radar animation, 4 color-coded signal categories, live HUD/filters, detail inspector, synced discovery cards, and bilingual RTL/LTR responsive verification.
 - [x] Add the source-faithful Digital Campus second-floor page and verify all 26 locations, search, navigation, bilingual layouts, and existing features.
+- [ ] Add cinematic hero typography and the three-part Living Typography sequence; verify bilingual layouts, responsiveness, reduced motion, and existing interactions.
