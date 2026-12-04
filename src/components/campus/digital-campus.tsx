@@ -25,6 +25,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FullscreenToggle, LivingAtmosphere } from "@/components/motion";
 import planAsset from "@/assets/kirkuk-second-floor.webp.asset.json";
 import originalAsset from "@/assets/kirkuk-original-plan.jpg.asset.json";
 import {
@@ -101,6 +102,7 @@ export function DigitalCampus() {
   const tooltipRoom = hovered;
   return (
     <div className="campus-page" dir={ar ? "rtl" : "ltr"}>
+      <LivingAtmosphere activeSection="campus" />
       <header className="campus-header">
         <Button asChild variant="ghost" className="campus-brand">
           <Link to="/" dir="ltr">
@@ -127,6 +129,7 @@ export function DigitalCampus() {
             <Globe2 />
             {ar ? "EN" : "AR"}
           </Button>
+          <FullscreenToggle language={language} />
         </div>
       </header>
       <main className="campus-main">

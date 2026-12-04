@@ -25,7 +25,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import networkImage from "@/assets/team-network.jpg";
-import { AmbientBackdrop, ParallaxLayer, useScrollProgress } from "@/components/motion";
+import {
+  AmbientBackdrop,
+  EnergyFlow,
+  FullscreenToggle,
+  LivingAtmosphere,
+  Magnetic,
+  ParallaxLayer,
+  ReactiveGlass,
+  useScrollProgress,
+} from "@/components/motion";
 import { copy, defaultLanguage, type Language } from "./content";
 import { AboutSection } from "./about-section";
 import { NetworkVisualization } from "./network-visual";
@@ -84,26 +93,28 @@ function FeatureCard({
   const t = copy[language];
   const Icon = featureIcons[index] ?? Sparkles;
   return (
-    <article className={`feature ${expanded ? "is-expanded" : ""}`}>
-      <span className="feature-icon">
-        <Icon />
-      </span>
-      <h3>{feature.title}</h3>
-      <p>{feature.description}</p>
-      <button
-        className="feature-more"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {expanded ? t.showLess : t.showMore}
-        <ChevronDown />
-      </button>
-      <div className="feature-details" aria-hidden={!expanded}>
-        <div>
-          <p>{feature.details}</p>
+    <ReactiveGlass tilt className="feature-glass-shell">
+      <article className={`feature ${expanded ? "is-expanded" : ""}`}>
+        <span className="feature-icon">
+          <Icon />
+        </span>
+        <h3>{feature.title}</h3>
+        <p>{feature.description}</p>
+        <button
+          className="feature-more"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? t.showLess : t.showMore}
+          <ChevronDown />
+        </button>
+        <div className="feature-details" aria-hidden={!expanded}>
+          <div>
+            <p>{feature.details}</p>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </ReactiveGlass>
   );
 }
 
@@ -155,6 +166,7 @@ export function LandingPage() {
 
   return (
     <div dir={language === "ar" ? "rtl" : "ltr"}>
+      <LivingAtmosphere activeSection={activeAnchor} />
       <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div ref={barRef} className="scroll-progress-bar" aria-hidden="true" />
         <div className="shell header-inner">
@@ -190,13 +202,16 @@ export function LandingPage() {
               <Globe2 size={14} />
               {language === "ar" ? "EN" : "AR"}
             </Button>
+            <FullscreenToggle language={language} />
             <Button variant="ghost" className="login-button" onClick={() => setDialog("account")}>
               {t.login}
             </Button>
-            <Button variant="hero" className="signup-button" onClick={() => setDialog("account")}>
-              {t.signup}
-              <Arrow />
-            </Button>
+            <Magnetic strength={5} className="signup-button">
+              <Button variant="hero" onClick={() => setDialog("account")}>
+                {t.signup}
+                <Arrow />
+              </Button>
+            </Magnetic>
             <Button
               size="icon"
               variant="ghost"
@@ -235,14 +250,18 @@ export function LandingPage() {
               <HeroTypography headline={t.headline} emphasis={t.emphasis} language={language} />
               <p className="hero-subtitle">{t.subtitle}</p>
               <div className="hero-actions">
-                <Button variant="hero" onClick={() => setDialog("account")}>
-                  {t.start}
-                  <Arrow />
-                </Button>
-                <Button variant="quiet" onClick={discover}>
-                  {t.discover}
-                  <Arrow />
-                </Button>
+                <Magnetic strength={6}>
+                  <Button variant="hero" onClick={() => setDialog("account")}>
+                    {t.start}
+                    <Arrow />
+                  </Button>
+                </Magnetic>
+                <Magnetic strength={5}>
+                  <Button variant="quiet" onClick={discover}>
+                    {t.discover}
+                    <Arrow />
+                  </Button>
+                </Magnetic>
               </div>
               <p className="hero-note">
                 <Check />
@@ -299,6 +318,8 @@ export function LandingPage() {
           </div>
         </section>
 
+        <EnergyFlow variant="primary" />
+
         <section className="section features-section" id="features">
           <AmbientBackdrop variant="section" />
           <div className="shell">
@@ -319,8 +340,11 @@ export function LandingPage() {
           </div>
         </section>
 
+        <EnergyFlow variant="cyan" />
+
         <ProductPreview language={language} />
         <InnovationRadar language={language} onOpenPreview={() => setDialog("account")} />
+        <EnergyFlow variant="violet" />
         <ProjectExplorer language={language} />
 
         <AboutSection language={language} />
@@ -332,10 +356,12 @@ export function LandingPage() {
             </span>
             <h2>{t.finalTitle}</h2>
             <p>{t.finalSubtitle}</p>
-            <Button variant="hero" onClick={() => setDialog("account")}>
-              {t.finalButton}
-              <Arrow />
-            </Button>
+            <Magnetic strength={6}>
+              <Button variant="hero" onClick={() => setDialog("account")}>
+                {t.finalButton}
+                <Arrow />
+              </Button>
+            </Magnetic>
           </div>
         </section>
       </main>

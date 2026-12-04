@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  computeMagneticOffset,
   computeParallaxOffset,
   computeTiltAngles,
   DEFAULT_MAX_OFFSET_PX,
+  MAGNETIC_MAX_OFFSET_PX,
   MOBILE_PARALLAX_SCALE,
   TILT_MAX_DEG,
 } from "./motion-config";
@@ -52,5 +54,23 @@ describe("Motion system calculations", () => {
     const topRight = computeTiltAngles({ relativeX: 1, relativeY: 0, maxDeg: TILT_MAX_DEG });
     expect(topRight.rotateX).toBe(TILT_MAX_DEG);
     expect(topRight.rotateY).toBe(TILT_MAX_DEG);
+  });
+
+  it("computes bounded magnetic attraction and returns zero under reduced motion", () => {
+    expect(computeMagneticOffset({ relativeX: 0.5, relativeY: 0.5 })).toEqual({ x: 0, y: 0 });
+    expect(
+      computeMagneticOffset({
+        relativeX: 1,
+        relativeY: 0,
+        strength: MAGNETIC_MAX_OFFSET_PX,
+      }),
+    ).toEqual({ x: MAGNETIC_MAX_OFFSET_PX, y: -MAGNETIC_MAX_OFFSET_PX });
+    expect(
+      computeMagneticOffset({
+        relativeX: 1,
+        relativeY: 1,
+        reducedMotion: true,
+      }),
+    ).toEqual({ x: 0, y: 0 });
   });
 });

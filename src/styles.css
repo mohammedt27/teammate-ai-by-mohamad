@@ -3970,3 +3970,470 @@
     filter: none !important;
   }
 }
+
+/* ==========================================================================
+   TEAMMATE AI — THE LIVING INTERFACE (01–09)
+   ========================================================================== */
+
+/* Safe-area support for notched devices & standalone / fullscreen modes */
+.site-header,
+.campus-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 01. System Awakening */
+.awakening-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 50% 48%,
+    color-mix(in oklab, var(--primary) 16%, #0b1020),
+    #0b1020 68%
+  );
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.awakening-overlay.is-exiting {
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+}
+
+.awakening-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.awakening-pulse {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--primary) 34%, transparent),
+    color-mix(in oklab, var(--accent) 18%, transparent) 46%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: scale(0.4);
+  animation: awakeningPulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.awakening-particles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.awakening-particle {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #38bdf8, var(--primary));
+  box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 70%, transparent);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1);
+  opacity: 0;
+  animation: awakeningConverge 980ms cubic-bezier(0.22, 1, 0.36, 1) var(--p-delay, 0ms) forwards;
+}
+
+.awakening-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+  opacity: 0;
+  transform: scale(0.9);
+  animation: awakeningLogoReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+}
+
+.awakening-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--primary) 18%, #151b2d);
+  border: 1px solid color-mix(in oklab, var(--primary) 48%, transparent);
+  color: var(--primary);
+  box-shadow: 0 0 28px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.awakening-skip {
+  position: fixed;
+  inset-block-end: max(24px, env(safe-area-inset-bottom, 24px));
+  inset-inline-end: max(24px, env(safe-area-inset-right, 24px));
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  backdrop-filter: blur(12px);
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.awakening-skip:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+@keyframes awakeningConverge {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.2);
+  }
+}
+
+@keyframes awakeningPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes awakeningLogoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 02. Reactive Glass */
+.reactive-glass {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reactive-glass--tilt {
+  transform: perspective(920px) rotateX(var(--glass-rx, 0deg)) rotateY(var(--glass-ry, 0deg));
+  will-change: transform;
+}
+
+.reactive-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--glass-x, 50%) var(--glass-y, 50%),
+    color-mix(in oklab, var(--primary) 18%, transparent),
+    color-mix(in oklab, var(--accent) 10%, transparent) 42%,
+    transparent 74%
+  );
+  transition: opacity 240ms ease;
+}
+
+.reactive-glass[data-glass-active="true"]::before,
+.reactive-glass[data-glass-pressed="true"]::before {
+  opacity: 1;
+}
+
+.feature-glass-shell {
+  border-radius: 20px;
+  height: 100%;
+}
+
+.feature-glass-shell > .feature {
+  height: 100%;
+}
+
+/* 03. Magnetic Elements */
+.magnetic-zone {
+  display: inline-flex;
+  align-items: center;
+}
+
+.magnetic-inner {
+  display: inline-flex;
+  align-items: center;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.magnetic-inner[data-magnetic-active="true"] {
+  transition-duration: 140ms;
+}
+
+/* 04. Energy Flow System */
+.energy-flow {
+  --energy-progress: 0.5;
+  --energy-start: var(--primary);
+  --energy-mid: #38bdf8;
+  --energy-end: var(--accent);
+  width: min(760px, 92%);
+  height: 54px;
+  margin: 0 auto;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.energy-flow--cyan {
+  --energy-start: #38bdf8;
+  --energy-mid: #60a5fa;
+  --energy-end: var(--primary);
+}
+
+.energy-flow--violet {
+  --energy-start: var(--accent);
+  --energy-mid: var(--primary);
+  --energy-end: #38bdf8;
+}
+
+.energy-flow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.energy-flow-track {
+  stroke: color-mix(in oklab, var(--border) 65%, transparent);
+  stroke-width: 1.1;
+}
+
+.energy-flow-pulse {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 120 520;
+  stroke-dashoffset: calc(320 - var(--energy-progress, 0.5) * 640);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--energy-mid) 65%, transparent));
+}
+
+.energy-flow-node {
+  fill: var(--energy-mid);
+  opacity: calc(0.35 + var(--energy-progress, 0.5) * 0.55);
+}
+
+/* 05. Dynamic Ambient Lighting */
+.living-ambient-light {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --ambient-hue: var(--primary);
+  background: radial-gradient(
+    580px circle at calc(50% + var(--pointer-x, 0) * 18%) calc(38% + var(--pointer-y, 0) * 16%),
+    color-mix(in oklab, var(--ambient-hue) 11%, transparent),
+    transparent 68%
+  );
+  transition: background 600ms ease, opacity 600ms ease;
+}
+
+:root[data-ambient-section="innovation-radar"] .living-ambient-light,
+:root[data-ambient-section="campus"] .living-ambient-light {
+  --ambient-hue: #38bdf8;
+}
+
+:root[data-ambient-section="projects"] .living-ambient-light {
+  --ambient-hue: #3b82f6;
+}
+
+:root[data-ambient-section="about"] .living-ambient-light {
+  --ambient-hue: #8b5cf6;
+}
+
+/* 06. Fluid Page Transitions */
+.page-transition-stage {
+  animation: livingPageEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes livingPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+/* 07. Intelligent Idle Mode & Tab Visibility Pause */
+:root[data-idle="true"] .living-ambient-light {
+  animation: livingIdleBreath 7s ease-in-out infinite;
+}
+
+@keyframes livingIdleBreath {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+:root[data-tab-hidden="true"] *,
+:root[data-tab-hidden="true"] *::before,
+:root[data-tab-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* 08. Touch Interaction Ripple */
+.touch-ripple-ring {
+  position: fixed;
+  z-index: 80;
+  border-radius: 999px;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, var(--primary) 50%, #38bdf8);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--primary) 16%, transparent),
+    transparent 70%
+  );
+  transform: scale(0.2);
+  opacity: 0.8;
+  animation: touchRippleExpand 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes touchRippleExpand {
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* 09. Immersive Fullscreen Mode */
+.fullscreen-glass-wrap {
+  border-radius: 10px;
+}
+
+.fullscreen-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  background: color-mix(in oklab, var(--card) 68%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--foreground);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.fullscreen-toggle-btn:hover {
+  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+.fullscreen-toggle-btn.is-active {
+  border-color: color-mix(in oklab, #38bdf8 65%, transparent);
+  color: #38bdf8;
+  box-shadow: 0 0 20px color-mix(in oklab, #38bdf8 26%, transparent);
+}
+
+.fullscreen-tooltip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  background: color-mix(in oklab, var(--card) 92%, #0b1020);
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border));
+  color: var(--foreground);
+  backdrop-filter: blur(14px);
+}
+
+.fullscreen-tooltip-hint {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.fullscreen-cinematic-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in oklab, var(--primary) 14%, transparent),
+    color-mix(in oklab, #0b1020 58%, transparent)
+  );
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fullscreen-cinematic-veil.is-active {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .reactive-glass--tilt {
+    transform: none !important;
+  }
+  .magnetic-inner {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awakening-overlay,
+  .touch-ripple-ring,
+  .fullscreen-cinematic-veil {
+    display: none !important;
+  }
+  .page-transition-stage,
+  .reactive-glass--tilt,
+  .magnetic-inner {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

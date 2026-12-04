@@ -16,6 +16,8 @@ export const MOBILE_BREAKPOINT_PX = 768;
 export const MOBILE_PARALLAX_SCALE = 0.35;
 export const DEFAULT_MAX_OFFSET_PX = 64;
 export const TILT_MAX_DEG = 4.5;
+export const MAGNETIC_MAX_OFFSET_PX = 7;
+export const IDLE_TIMEOUT_MS = 22000;
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -95,6 +97,26 @@ export function computeTiltAngles({
   return {
     rotateX: Math.round(-ny * maxDeg * 100) / 100 || 0,
     rotateY: Math.round(nx * maxDeg * 100) / 100 || 0,
+  };
+}
+
+export function computeMagneticOffset({
+  relativeX,
+  relativeY,
+  strength = MAGNETIC_MAX_OFFSET_PX,
+  reducedMotion = false,
+}: {
+  relativeX: number;
+  relativeY: number;
+  strength?: number;
+  reducedMotion?: boolean;
+}): { x: number; y: number } {
+  if (reducedMotion || strength <= 0) return { x: 0, y: 0 };
+  const nx = clamp(relativeX, 0, 1) * 2 - 1;
+  const ny = clamp(relativeY, 0, 1) * 2 - 1;
+  return {
+    x: Math.round(nx * strength * 100) / 100 || 0,
+    y: Math.round(ny * strength * 100) / 100 || 0,
   };
 }
 
