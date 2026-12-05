@@ -54,9 +54,9 @@ export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
     <>
       <TooltipProvider delayDuration={180}>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Magnetic strength={5} className="fullscreen-magnetic">
-              <ReactiveGlass className="fullscreen-glass-wrap">
+          <Magnetic strength={5} className="fullscreen-magnetic">
+            <ReactiveGlass className="fullscreen-glass-wrap">
+              <TooltipTrigger asChild>
                 <Button
                   type="button"
                   size="icon"
@@ -68,9 +68,9 @@ export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
                 >
                   {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
                 </Button>
-              </ReactiveGlass>
-            </Magnetic>
-          </TooltipTrigger>
+              </TooltipTrigger>
+            </ReactiveGlass>
+          </Magnetic>
           <TooltipContent
             side="bottom"
             className="fullscreen-tooltip"

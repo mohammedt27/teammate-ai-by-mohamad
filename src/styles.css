@@ -419,7 +419,7 @@
   opacity: 0;
   transform: translate3d(0, 0.48em, 0) scale(0.96);
   filter: blur(12px);
-  animation: hero-type-in 900ms var(--ease-premium) var(--type-delay, 0ms) backwards;
+  animation: hero-type-in 900ms var(--ease-premium) var(--type-delay, 0ms) both;
   transition:
     color 420ms var(--ease-premium),
     letter-spacing 420ms var(--ease-premium),
