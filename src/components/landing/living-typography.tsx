@@ -2,34 +2,32 @@ import type { CSSProperties } from "react";
 import { WordReveal } from "@/components/motion/text-reveal";
 import type { Language } from "./content";
 
-export const SIGNATURE_PHRASES = [
-  "ONE IDEA.",
-  "MANY MINDS.",
-  "LIMITLESS POSSIBILITIES.",
-] as const;
+export const SIGNATURE_PHRASES = ["ONE IDEA.", "MANY MINDS.", "LIMITLESS POSSIBILITIES."] as const;
 
 function AnimatedWords({
   text,
   startDelay,
-  step = 90,
+  step = 70,
 }: {
   text: string;
   startDelay: number;
   step?: number;
 }) {
+  const words = text.trim().split(/\s+/);
   return (
     <>
-      {text.split(/\s+/).map((word, index) => (
-        <span key={`${word}-${index}`}>
-          <span
-            className="hero-title-word"
-            style={{ "--type-delay": `${startDelay + index * step}ms` } as CSSProperties}
-          >
-            {word}
+      {words
+        .map((word, index) => (
+          <span className="hero-title-unit" key={`${word}-${index}`}>
+            <span
+              className="hero-title-word"
+              style={{ "--type-delay": `${startDelay + index * step}ms` } as CSSProperties}
+            >
+              {word}
+            </span>
           </span>
-          {index < text.split(/\s+/).length - 1 ? " " : null}
-        </span>
-      ))}
+        ))
+        .flatMap((word, index) => [word, index < words.length - 1 ? " " : null])}
     </>
   );
 }
@@ -40,7 +38,7 @@ function AnimatedLetters({ text, startDelay }: { text: string; startDelay: numbe
     <span
       key={`${letter}-${index}`}
       className="hero-title-letter"
-      style={{ "--type-delay": `${startDelay + index * 52}ms` } as CSSProperties}
+      style={{ "--type-delay": `${startDelay + index * 38}ms` } as CSSProperties}
     >
       {letter}
     </span>
@@ -57,15 +55,21 @@ export function HeroTypography({
   language: Language;
 }) {
   return (
-    <h1 key={language} className="hero-title" aria-label={`${headline} ${emphasis}`}>
+    <h1
+      key={language}
+      className="hero-title"
+      lang={language}
+      dir={language === "ar" ? "rtl" : "ltr"}
+      aria-label={`${headline} ${emphasis}`}
+    >
       <span className="hero-title-line" aria-hidden="true">
         <AnimatedWords text={headline} startDelay={120} />
       </span>
       <span className="hero-title-line hero-title-accent" aria-hidden="true">
         {language === "en" ? (
-          <AnimatedLetters text={emphasis} startDelay={510} />
+          <AnimatedLetters text={emphasis} startDelay={400} />
         ) : (
-          <AnimatedWords text={emphasis} startDelay={440} step={120} />
+          <AnimatedWords text={emphasis} startDelay={330} />
         )}
       </span>
     </h1>

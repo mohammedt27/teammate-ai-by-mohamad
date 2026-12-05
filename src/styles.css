@@ -386,7 +386,9 @@
 }
 .hero-content {
   position: relative;
-  animation: appear 0.75s var(--ease-premium) both;
+  min-width: 0;
+  width: 100%;
+  text-align: start;
 }
 .eyebrow {
   display: inline-flex;
@@ -402,31 +404,35 @@
   border-radius: 100px;
   padding: 7px 13px;
   color: oklch(0.82 0.11 294);
+  animation: appear 600ms var(--ease-premium) both;
 }
 .hero h1 {
   font-size: 56px;
   font-weight: 600;
   line-height: 1.48;
   margin: 20px 0 14px;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
+  word-spacing: 0.025em;
 }
 .hero-title-line {
   display: block;
+  unicode-bidi: isolate;
+}
+.hero-title-unit,
+.hero-title-accent {
+  white-space: nowrap;
 }
 .hero-title-word,
 .hero-title-letter {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 0.48em, 0) scale(0.96);
-  filter: blur(12px);
-  animation: hero-type-in 900ms var(--ease-premium) var(--type-delay, 0ms) both;
-  transition:
-    color 420ms var(--ease-premium),
-    letter-spacing 420ms var(--ease-premium),
-    font-weight 420ms var(--ease-premium);
+  transform: translate3d(0, 0.28em, 0);
+  filter: blur(6px);
+  animation: hero-type-in 720ms var(--ease-premium) var(--type-delay, 0ms) both;
+  transition: color 420ms var(--ease-premium);
 }
 .hero-title-letter {
-  animation-duration: 760ms;
+  animation-duration: 660ms;
 }
 .hero-title-accent .hero-title-word,
 .hero-title-accent .hero-title-letter {
@@ -438,12 +444,12 @@
 @keyframes hero-type-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 0.48em, 0) scale(0.96);
-    filter: blur(12px);
+    transform: translate3d(0, 0.28em, 0);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
     filter: blur(0);
   }
 }
@@ -452,12 +458,16 @@
   color: var(--muted-foreground);
   line-height: 1.95;
   max-width: 475px;
+  margin-block: 0;
+  text-wrap: pretty;
+  animation: appear 650ms 320ms var(--ease-premium) both;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 30px;
+  animation: appear 650ms 400ms var(--ease-premium) both;
 }
 .hero-actions button {
   height: 48px;
@@ -476,15 +486,18 @@
 }
 .hero-note {
   margin-top: 23px;
+  margin-bottom: 0;
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 12px;
   color: var(--muted-foreground);
+  animation: appear 650ms 480ms var(--ease-premium) both;
 }
 .hero-note svg {
   color: var(--mint);
   width: 15px;
+  flex-shrink: 0;
 }
 .hero-network {
   min-width: 0;
@@ -1064,11 +1077,6 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .hero-title-word:hover,
-  .hero-title-letter:hover {
-    letter-spacing: 0.015em;
-    font-weight: 700;
-  }
   .signature-line .word-reveal-word:hover {
     letter-spacing: -0.035em;
     font-weight: 800;
@@ -2315,7 +2323,7 @@
   font-family: var(--font-brand);
 }
 [dir="ltr"] .hero h1 {
-  line-height: 1.22;
+  line-height: 1.3;
 }
 [dir="ltr"] .hero-subtitle,
 [dir="ltr"] .section-heading p,
