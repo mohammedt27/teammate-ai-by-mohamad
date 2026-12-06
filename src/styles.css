@@ -66,6 +66,9 @@
   --brand-shadow: 0 14px 44px oklch(0.5 0.2 290 / 0.18);
   --panel-gradient: linear-gradient(125deg, oklch(0.27 0.075 290 / 0.5), var(--card) 60%);
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --glow-primary: 0 12px 34px oklch(0.606 0.219 292.7 / 0.3), 0 0 0 1px oklch(0.606 0.219 292.7 / 0.34);
+  --glow-subtle: 0 14px 36px oklch(0.06 0.03 264 / 0.36), 0 0 24px oklch(0.606 0.219 292.7 / 0.13);
+  --glow-cyan: 0 14px 34px oklch(0.06 0.03 264 / 0.36), 0 0 24px oklch(0.75 0.14 212 / 0.15);
 }
 
 @layer base {
@@ -75,6 +78,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
+    overscroll-behavior-y: none;
   }
   body {
     margin: 0;
@@ -83,6 +87,9 @@
     font-family: var(--font-sans);
     letter-spacing: 0;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   button,
   a {
@@ -179,6 +186,7 @@
 .nav-links a {
   color: var(--muted-foreground);
   position: relative;
+  white-space: nowrap;
   transition: color 180ms ease;
 }
 .nav-links a::after {
@@ -474,9 +482,11 @@
   padding-inline: 24px;
   font-size: 14px;
   transition:
-    transform 180ms var(--ease-premium),
-    filter 180ms ease,
-    background 180ms ease;
+    transform 220ms var(--ease-premium),
+    filter 200ms ease,
+    background 200ms ease,
+    border-color 220ms ease,
+    box-shadow 260ms var(--ease-premium);
 }
 .hero-actions button:hover {
   transform: translateY(-2px);
@@ -526,7 +536,7 @@
 }
 .network-scene {
   position: relative;
-  height: 390px;
+  height: 406px;
   margin-top: 4px;
   overflow: hidden;
   border-radius: 18px;
@@ -535,6 +545,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  border-radius: 18px;
 }
 .universe-orbit {
   position: absolute;
@@ -713,9 +725,9 @@
     transform 260ms var(--ease-premium),
     border-color 240ms ease,
     box-shadow 240ms ease;
-  will-change: transform;
 }
 .tilt-card[data-tilting="true"] > * {
+  will-change: transform;
   transition:
     transform 90ms linear,
     border-color 240ms ease,
@@ -810,13 +822,14 @@
 }
 .network-score {
   position: absolute;
-  bottom: -2px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
   max-width: 90%;
   border: 1px solid var(--border);
-  background: var(--card);
+  background: color-mix(in oklch, var(--card) 94%, transparent);
+  backdrop-filter: blur(10px);
   border-radius: 12px;
   padding: 10px 13px;
   display: flex;
@@ -1102,11 +1115,13 @@
   line-height: 1.55;
   margin: 10px 0 12px;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .section-heading p {
   font-size: 14px;
   color: var(--muted-foreground);
   line-height: 1.9;
+  text-wrap: pretty;
 }
 .steps {
   display: grid;
@@ -1139,11 +1154,13 @@
   color: var(--primary);
   transition:
     transform 250ms var(--ease-premium),
-    border-color 250ms ease;
+    border-color 250ms ease,
+    box-shadow 260ms var(--ease-premium);
 }
 .step:hover .step-icon {
   transform: translateY(-4px) rotate(-2deg);
   border-color: var(--primary);
+  box-shadow: var(--glow-subtle);
 }
 .step-icon svg {
   width: 25px;
@@ -1198,11 +1215,13 @@
   transition:
     transform 240ms var(--ease-premium),
     border-color 240ms ease,
-    background 240ms ease;
+    background 240ms ease,
+    box-shadow 280ms var(--ease-premium);
 }
 .feature:hover {
   transform: translateY(-3px);
   border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow: var(--glow-subtle);
 }
 .feature.is-expanded {
   background: var(--panel-gradient);
@@ -1393,11 +1412,13 @@
   transition:
     border-color 200ms ease,
     transform 220ms var(--ease-premium),
-    background 200ms ease;
+    background 200ms ease,
+    box-shadow 240ms var(--ease-premium);
 }
 .teammate-card:hover {
   transform: translateX(-3px);
-  border-color: var(--border);
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  box-shadow: var(--glow-subtle);
 }
 [dir="ltr"] .teammate-card:hover {
   transform: translateX(3px);
@@ -1699,16 +1720,20 @@
     color 180ms ease,
     background 180ms ease,
     border-color 180ms ease,
-    transform 180ms ease;
+    transform 180ms ease,
+    box-shadow 220ms var(--ease-premium);
 }
 .project-filters button:hover {
   color: var(--foreground);
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  box-shadow: var(--glow-subtle);
   transform: translateY(-1px);
 }
 .project-filters button.is-active {
   color: var(--primary-foreground);
   background: var(--primary);
   border-color: var(--primary);
+  box-shadow: var(--glow-primary);
 }
 .project-filters button span {
   min-width: 18px;
@@ -1739,7 +1764,7 @@
 .project-card:hover {
   transform: translateY(-5px);
   border-color: color-mix(in oklch, var(--primary) 60%, var(--border));
-  box-shadow: var(--brand-shadow);
+  box-shadow: var(--glow-subtle);
 }
 .project-top {
   display: flex;
@@ -1849,6 +1874,7 @@
   line-height: 1.45;
   margin: 14px 0 18px;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .about-lead-group {
   display: flex;
@@ -1859,11 +1885,13 @@
   color: var(--foreground);
   font-size: 15px;
   line-height: 1.95;
+  text-wrap: pretty;
 }
 .about-story {
   color: var(--muted-foreground);
   font-size: 14px;
   line-height: 2;
+  text-wrap: pretty;
 }
 .about-philosophy {
   margin-top: 26px;
@@ -1950,7 +1978,11 @@
 .about-pillar:hover {
   transform: translateY(-4px);
   border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
-  box-shadow: var(--brand-shadow);
+  box-shadow: var(--glow-subtle);
+}
+.about-pillar--mission:hover {
+  border-color: color-mix(in oklch, var(--cyan) 50%, var(--border));
+  box-shadow: var(--glow-cyan);
 }
 .about-pillar:hover::before {
   opacity: 1;
@@ -2000,6 +2032,13 @@
   border-radius: 20px;
   background: color-mix(in oklch, var(--card) 86%, transparent);
   box-shadow: var(--brand-shadow);
+  transition:
+    border-color 280ms var(--ease-premium),
+    box-shadow 300ms var(--ease-premium);
+}
+.founder-showcase:hover {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow: var(--glow-subtle);
 }
 .founder-showcase::after {
   content: "";
@@ -2107,10 +2146,13 @@
   border: 1px solid var(--border);
   border-radius: 20px;
   background: color-mix(in oklch, var(--background) 62%, var(--card));
-  transition: border-color 300ms var(--ease-premium);
+  transition:
+    border-color 300ms var(--ease-premium),
+    box-shadow 300ms var(--ease-premium);
 }
 .ip-panel:hover {
   border-color: color-mix(in oklch, var(--cyan) 42%, var(--border));
+  box-shadow: var(--glow-cyan);
 }
 .ip-header {
   display: flex;
@@ -2220,15 +2262,24 @@
   font-size: 36px;
   font-weight: 600;
   margin-bottom: 13px;
+  text-wrap: balance;
 }
 .final-section p {
   color: var(--muted-foreground);
   font-size: 14px;
   margin-bottom: 27px;
+  text-wrap: pretty;
 }
 .final-section button {
   height: 46px;
   padding-inline: 25px;
+  transition:
+    transform 220ms var(--ease-premium),
+    box-shadow 260ms var(--ease-premium),
+    filter 200ms ease;
+}
+.final-section button:hover {
+  transform: translateY(-2px);
 }
 
 .footer {
@@ -2338,15 +2389,15 @@
 
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 650ms var(--ease-premium),
-    transform 650ms var(--ease-premium);
+    opacity 700ms var(--ease-premium),
+    transform 700ms var(--ease-premium);
   transition-delay: var(--reveal-delay);
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 .word-reveal-unit {
   display: inline;
@@ -2511,18 +2562,28 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
+  .shell {
+    padding-inline: 24px;
+  }
   .nav-links {
-    gap: 17px;
+    gap: 15px;
+    font-size: 12px;
   }
   .header-inner {
-    gap: 12px;
+    gap: 14px;
   }
   .brand {
     font-size: 16px;
+    gap: 8px;
   }
   .header-actions {
-    gap: 4px;
+    gap: 6px;
+  }
+  .header-actions .login-button,
+  .header-actions .signup-button button {
+    padding-inline: 12px;
+    font-size: 12px;
   }
   .hero-layout {
     gap: 25px;
@@ -2531,7 +2592,7 @@
     font-size: 46px;
   }
   .network-scene {
-    height: 355px;
+    height: 382px;
   }
   .audience-list {
     gap: 32px;
@@ -2557,7 +2618,55 @@
   }
 }
 
+@media (max-width: 1050px) and (min-width: 851px) {
+  .nav-links {
+    gap: 13px;
+    font-size: 11.5px;
+  }
+  .login-button {
+    display: none;
+  }
+  .hero {
+    min-height: min(620px, calc(100dvh - 80px));
+  }
+  .hero-layout {
+    padding-block: 44px 52px;
+    gap: 28px;
+    grid-template-columns: 0.96fr 1.04fr;
+  }
+  .hero h1 {
+    font-size: 42px;
+  }
+  [dir="ltr"] .hero h1 {
+    font-size: 40px;
+  }
+  .section {
+    padding-block: 74px;
+  }
+  .signature-typography {
+    padding-block: 84px 78px;
+  }
+  .steps {
+    gap: 32px;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1280px) and (max-height: 840px) and (orientation: landscape) {
+  .hero {
+    min-height: 0;
+  }
+  .hero-layout {
+    padding-block: 36px 46px;
+  }
+  .signature-typography {
+    padding-block: 78px 72px;
+  }
+}
+
 @media (max-width: 850px) {
+  html {
+    scroll-padding-top: 84px;
+  }
   .shell {
     padding-inline: 24px;
   }
@@ -2728,7 +2837,17 @@
     font-size: 9px;
   }
   .network-scene {
-    height: 330px;
+    height: 336px;
+    overflow: visible;
+    margin-bottom: 52px;
+  }
+  .network-grid {
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .network-score {
+    bottom: -48px;
+    padding: 8px 11px;
   }
   .network-node {
     width: 61px;
@@ -3888,10 +4007,13 @@
   color: var(--muted-foreground);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 920px) {
   .radar-workspace {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 1120px) {
   .radar-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4004,8 +4126,8 @@ body {
   place-items: center;
   background: radial-gradient(
     circle at 50% 48%,
-    color-mix(in oklab, var(--primary) 16%, #0b1020),
-    #0b1020 68%
+    color-mix(in oklab, var(--primary) 16%, var(--background)),
+    var(--background) 68%
   );
   transition:
     opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -4052,7 +4174,7 @@ body {
 .awakening-particle {
   position: absolute;
   border-radius: 999px;
-  background: linear-gradient(135deg, #38bdf8, var(--primary));
+  background: linear-gradient(135deg, var(--cyan), var(--primary));
   box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 70%, transparent);
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1);
   opacity: 0;
@@ -4064,7 +4186,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--font-display);
+  font-family: var(--font-brand);
   font-size: clamp(1.25rem, 2.5vw, 1.75rem);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -4081,7 +4203,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: color-mix(in oklab, var(--primary) 18%, #151b2d);
+  background: color-mix(in oklab, var(--primary) 18%, var(--card));
   border: 1px solid color-mix(in oklab, var(--primary) 48%, transparent);
   color: var(--primary);
   box-shadow: 0 0 28px color-mix(in oklab, var(--primary) 35%, transparent);
@@ -4163,6 +4285,9 @@ body {
 
 .reactive-glass--tilt {
   transform: perspective(920px) rotateX(var(--glass-rx, 0deg)) rotateY(var(--glass-ry, 0deg));
+}
+.reactive-glass--tilt[data-glass-active="true"],
+.reactive-glass--tilt[data-glass-pressed="true"] {
   will-change: transform;
 }
 
@@ -4219,7 +4344,7 @@ body {
 .energy-flow {
   --energy-progress: 0.5;
   --energy-start: var(--primary);
-  --energy-mid: #38bdf8;
+  --energy-mid: var(--cyan);
   --energy-end: var(--accent);
   width: min(760px, 92%);
   height: 54px;
@@ -4229,15 +4354,15 @@ body {
 }
 
 .energy-flow--cyan {
-  --energy-start: #38bdf8;
-  --energy-mid: #60a5fa;
+  --energy-start: var(--cyan);
+  --energy-mid: var(--blue);
   --energy-end: var(--primary);
 }
 
 .energy-flow--violet {
   --energy-start: var(--accent);
   --energy-mid: var(--primary);
-  --energy-end: #38bdf8;
+  --energy-end: var(--cyan);
 }
 
 .energy-flow svg {
@@ -4281,27 +4406,27 @@ body {
 
 :root[data-ambient-section="innovation-radar"] .living-ambient-light,
 :root[data-ambient-section="campus"] .living-ambient-light {
-  --ambient-hue: #38bdf8;
+  --ambient-hue: var(--cyan);
 }
 
 :root[data-ambient-section="projects"] .living-ambient-light {
-  --ambient-hue: #3b82f6;
+  --ambient-hue: var(--blue);
 }
 
 :root[data-ambient-section="about"] .living-ambient-light {
-  --ambient-hue: #8b5cf6;
+  --ambient-hue: var(--primary);
 }
 
 /* 06. Fluid Page Transitions */
 .page-transition-stage {
-  animation: livingPageEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: livingPageEnter 380ms var(--ease-premium) both;
 }
 
 @keyframes livingPageEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
-    filter: blur(4px);
+    transform: translate3d(0, 6px, 0);
+    filter: blur(2px);
   }
   100% {
     opacity: 1;
@@ -4381,9 +4506,9 @@ body {
 }
 
 .fullscreen-toggle-btn.is-active {
-  border-color: color-mix(in oklab, #38bdf8 65%, transparent);
-  color: #38bdf8;
-  box-shadow: 0 0 20px color-mix(in oklab, #38bdf8 26%, transparent);
+  border-color: color-mix(in oklab, var(--cyan) 65%, transparent);
+  color: var(--cyan);
+  box-shadow: 0 0 20px color-mix(in oklab, var(--cyan) 26%, transparent);
 }
 
 .fullscreen-tooltip {
@@ -4393,7 +4518,7 @@ body {
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 0.78rem;
-  background: color-mix(in oklab, var(--card) 92%, #0b1020);
+  background: color-mix(in oklab, var(--card) 92%, var(--background));
   border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border));
   color: var(--foreground);
   backdrop-filter: blur(14px);
@@ -4413,7 +4538,7 @@ body {
   background: radial-gradient(
     circle at 50% 50%,
     color-mix(in oklab, var(--primary) 14%, transparent),
-    color-mix(in oklab, #0b1020 58%, transparent)
+    color-mix(in oklab, var(--background) 58%, transparent)
   );
   transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
