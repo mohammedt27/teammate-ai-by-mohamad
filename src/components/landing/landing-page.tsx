@@ -193,6 +193,12 @@ export function LandingPage() {
             <Link to="/digital-campus" onClick={() => setMenu(false)}>
               {language === "ar" ? "الحرم الرقمي" : "Digital Campus"}
             </Link>
+            {menu && (
+              <>
+                <Button variant="ghost" onClick={() => { setMenu(false); setAccountMode("login"); setDialog("account"); }}>{t.login}</Button>
+                <Button variant="hero" onClick={() => { setMenu(false); setAccountMode("signup"); setDialog("account"); }}>{t.signup}</Button>
+              </>
+            )}
           </nav>
           <div className="header-actions">
             <Button
