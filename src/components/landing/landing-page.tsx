@@ -36,6 +36,7 @@ import {
   useScrollProgress,
 } from "@/components/motion";
 import { copy, defaultLanguage, type Language } from "./content";
+import { AccountPanel } from "./account-panel";
 import { AboutSection } from "./about-section";
 import { NetworkVisualization } from "./network-visual";
 import { ProductPreview } from "./product-preview";
@@ -121,6 +122,7 @@ function FeatureCard({
 export function LandingPage() {
   const [language, setLanguage] = useState<Language>(defaultLanguage);
   const [menu, setMenu] = useState(false);
+  const [accountMode, setAccountMode] = useState<"login" | "signup">("signup");
   const [activeAnchor, setActiveAnchor] = useState("home");
   const [dialog, setDialog] = useState<"account" | "contact" | null>(null);
   const { scrolled, barRef } = useScrollProgress();
@@ -203,11 +205,11 @@ export function LandingPage() {
               {language === "ar" ? "EN" : "AR"}
             </Button>
             <FullscreenToggle language={language} />
-            <Button variant="ghost" className="login-button" onClick={() => setDialog("account")}>
+            <Button variant="ghost" className="login-button" onClick={() => { setAccountMode("login"); setDialog("account"); }}>
               {t.login}
             </Button>
             <Magnetic strength={5} className="signup-button">
-              <Button variant="hero" onClick={() => setDialog("account")}>
+              <Button variant="hero" onClick={() => { setAccountMode("signup"); setDialog("account"); }}>
                 {t.signup}
                 <Arrow />
               </Button>
@@ -425,14 +427,11 @@ export function LandingPage() {
       >
         <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
           <span className="feature-icon">{dialog === "contact" ? <Mail /> : <Rocket />}</span>
-          <DialogTitle>{dialog === "contact" ? t.contactTitle : t.comingTitle}</DialogTitle>
+          <DialogTitle>{dialog === "contact" ? t.contactTitle : language === "ar" ? "حسابي — TEAMMATE AI" : "My account — TEAMMATE AI"}</DialogTitle>
           <DialogDescription>
-            {dialog === "contact" ? t.contactText : t.comingText}
+            {dialog === "contact" ? t.contactText : language === "ar" ? "سجل الدخول أو أنشئ حسابك وأكمل ملفك الشخصي." : "Sign in or create an account and complete your profile."}
           </DialogDescription>
-          <Button variant="hero" onClick={discover}>
-            {t.back}
-            <Arrow />
-          </Button>
+          {dialog === "account" ? <AccountPanel language={language} initialMode={accountMode} /> : <Button variant="hero" onClick={discover}>{t.back}<Arrow /></Button>}
         </DialogContent>
       </Dialog>
     </div>
