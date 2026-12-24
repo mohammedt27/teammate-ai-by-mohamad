@@ -171,7 +171,7 @@ export const copy = {
     languageAction: "Switch to English",
     comingTitle: "بداية عظيمة، قريباً",
     comingText:
-      "المنصة في مرحلة المعاينة. التسجيل وتسجيل الدخول غير متاحين بعد، ولا يتم جمع أي بيانات. يمكنك الآن استكشاف نماذج المشاريع والتعرّف على المنصة.",
+      "المنصة في مرحلة المعاينة — يمكنك الآن إنشاء حساب وتسجيل الدخول. هذه الميزة قريباً، وفي الوقت الحالي يمكنك استكشاف نماذج المشاريع والتعرّف على المنصة.",
     contactTitle: "التواصل، قريباً",
     contactText:
       "لم تُضف قنوات تواصل رسمية بعد. لن نطلب بياناتك أو ننشئ نموذجاً غير متصل بخدمة حقيقية.",
@@ -367,7 +367,7 @@ export const copy = {
     languageAction: "التبديل إلى العربية",
     comingTitle: "A great beginning, coming soon",
     comingText:
-      "The platform is in preview. Sign-up and login are not available yet, and no personal data is collected. You can explore sample projects and learn about the platform.",
+      "The platform is in preview — you can create an account and log in now. This feature is coming soon; meanwhile you can explore sample projects and learn about the platform.",
     contactTitle: "Contact is coming soon",
     contactText:
       "Official contact channels have not been added yet. We will not ask for your details or show a form that is not connected to a real service.",

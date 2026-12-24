@@ -148,6 +148,32 @@
   transform-origin: right center;
   background: linear-gradient(270deg, var(--primary), var(--blue));
 }
+
+/* Scroll performance: decorative infinite loops pause while the page is
+   moving (html.is-scrolling is toggled by useScrollProgress) so style and
+   paint budget is spent on the scroll itself. One-shot entrance animations
+   are intentionally NOT paused — scrolling triggers them and they must play
+   while it happens. */
+html.is-scrolling .ambient-glow,
+html.is-scrolling .ambient-geo,
+html.is-scrolling .ambient-particle,
+html.is-scrolling .ambient-orb,
+html.is-scrolling .universe-orbit,
+html.is-scrolling .network-lines line,
+html.is-scrolling .network-pulse,
+html.is-scrolling .radar-particles circle,
+html.is-scrolling .radar-node-pulse,
+html.is-scrolling .radar-live-dot,
+html.is-scrolling .radar-node.is-selected .radar-node-reticle {
+  animation-play-state: paused;
+}
+
+/* The header is 88-94% opaque, so the 18px backdrop blur is barely visible
+   but re-blurs the whole backdrop on every scrolled frame — drop to a cheap
+   radius while the page is actually moving. */
+html.is-scrolling .site-header {
+  backdrop-filter: blur(6px);
+}
 .header-inner {
   height: 100%;
   display: flex;
@@ -2370,6 +2396,148 @@
 .preview-dialog h2 {
   line-height: 1.7;
 }
+
+/* ---------- Auth dialog (Supabase sign-up / log-in) ---------- */
+.auth-dialog {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  border-radius: 16px;
+  text-align: start;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-dialog h2 {
+  line-height: 1.7;
+}
+.auth-dialog p {
+  line-height: 1.9;
+}
+.auth-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-tabs [role="tablist"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.auth-hint {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.auth-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--destructive);
+  border: 1px solid color-mix(in oklch, var(--destructive) 35%, transparent);
+  background: color-mix(in oklch, var(--destructive) 10%, transparent);
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.auth-google {
+  width: 100%;
+}
+.auth-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.auth-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-link:hover {
+  color: var(--foreground);
+}
+
+/* ---------- Header session chip ---------- */
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 210px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+}
+[dir="rtl"] .user-chip {
+  padding: 4px 5px 4px 10px;
+}
+.user-chip-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--blue));
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 700;
+}
+.user-chip-email {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logout-button {
+  gap: 6px;
+}
+.logout-label {
+  font-size: 12.5px;
+}
+@media (max-width: 760px) {
+  .user-chip-email,
+  .logout-label {
+    display: none;
+  }
+  .user-chip {
+    padding: 4px;
+    max-width: none;
+  }
+  .logout-button {
+    padding-inline: 10px;
+  }
+}
 [dir="ltr"] {
   font-family: var(--font-brand);
 }
@@ -3512,6 +3680,32 @@
   stroke: var(--radar-cyan);
   stroke-width: 2;
   filter: drop-shadow(0 0 8px var(--radar-cyan));
+}
+
+/* Sweep rotation is driven by style.transform from the radar rAF loop.
+   transform-box/origin keep the rotation pinned to the radar center (same as
+   the old SVG rotate(a 300 300) attribute) and will-change promotes the group
+   so per-frame updates are compositor-only — no SVG repaint. */
+.radar-sweep {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+  will-change: transform;
+}
+
+/* The radar's JS loop stops when it scrolls off-screen or the tab hides —
+   freeze its CSS loops in the same states so they cost nothing unseen. */
+.radar-stage.is-idle .radar-particles circle,
+.radar-stage.is-idle .radar-node-pulse,
+.radar-stage.is-idle .radar-live-dot,
+.radar-stage.is-idle .radar-node.is-selected .radar-node-reticle {
+  animation-play-state: paused;
+}
+
+/* Same for the hero network visualization when scrolled out of view. */
+.network-wrap[data-idle="true"] .network-lines line,
+.network-wrap[data-idle="true"] .network-pulse,
+.network-wrap[data-idle="true"] .universe-orbit {
+  animation-play-state: paused;
 }
 
 .radar-sweep-tip {

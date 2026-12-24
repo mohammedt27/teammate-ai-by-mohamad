@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FullscreenProvider, PageTransition, SystemAwakening } from "@/components/motion";
+import { AuthProvider } from "@/components/auth/auth-provider";
 
 function NotFoundComponent() {
   return (
@@ -136,13 +137,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <FullscreenProvider>
-        <SystemAwakening />
-        <PageTransition>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </PageTransition>
-      </FullscreenProvider>
+      <AuthProvider>
+        <FullscreenProvider>
+          <SystemAwakening />
+          <PageTransition>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </PageTransition>
+        </FullscreenProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

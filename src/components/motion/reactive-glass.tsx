@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { computeTiltAngles, prefersReducedMotion, TILT_MAX_DEG } from "./motion-config";
+import { useRafPointerMove } from "./use-raf-pointer";
 
 /**
  * Transforms a card, control, or panel into a pointer-reactive glass surface
@@ -19,14 +20,25 @@ export function ReactiveGlass({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
+  const handleReset = () => {
+    const node = ref.current;
+    if (!node) return;
+    node.removeAttribute("data-glass-active");
+    node.removeAttribute("data-glass-pressed");
+    if (tilt) {
+      node.style.setProperty("--glass-rx", "0deg");
+      node.style.setProperty("--glass-ry", "0deg");
+    }
+  };
+
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(({ clientX, clientY, pointerType }) => {
+    if (pointerType !== "mouse" || prefersReducedMotion()) return;
     const node = ref.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    const relX = (event.clientX - rect.left) / rect.width;
-    const relY = (event.clientY - rect.top) / rect.height;
+    const relX = (clientX - rect.left) / rect.width;
+    const relY = (clientY - rect.top) / rect.height;
     node.style.setProperty("--glass-x", `${Math.round(relX * 100)}%`);
     node.style.setProperty("--glass-y", `${Math.round(relY * 100)}%`);
     node.setAttribute("data-glass-active", "true");
@@ -40,7 +52,7 @@ export function ReactiveGlass({
       node.style.setProperty("--glass-rx", `${rotateX}deg`);
       node.style.setProperty("--glass-ry", `${rotateY}deg`);
     }
-  };
+  }, handleReset);
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion()) return;
@@ -55,26 +67,15 @@ export function ReactiveGlass({
     node.setAttribute("data-glass-pressed", "true");
   };
 
-  const handleReset = () => {
-    const node = ref.current;
-    if (!node) return;
-    node.removeAttribute("data-glass-active");
-    node.removeAttribute("data-glass-pressed");
-    if (tilt) {
-      node.style.setProperty("--glass-rx", "0deg");
-      node.style.setProperty("--glass-ry", "0deg");
-    }
-  };
-
   return (
     <div
       ref={ref}
       className={`reactive-glass ${tilt ? "reactive-glass--tilt" : ""} ${className}`.trim()}
-      onPointerMove={handlePointerMove}
+      onPointerMove={onPointerMove}
       onPointerDown={handlePointerDown}
       onPointerUp={handleReset}
       onPointerCancel={handleReset}
-      onPointerLeave={handleReset}
+      onPointerLeave={onPointerLeave}
     >
       {children}
     </div>

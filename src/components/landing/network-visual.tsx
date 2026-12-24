@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BrainCircuit, FolderKanban, Sparkles, Users, UserRound, Wrench } from "lucide-react";
 import { ParallaxLayer } from "@/components/motion";
 import { copy, type Language, type NetworkNodeId } from "./content";
@@ -29,13 +29,30 @@ const outerEdges: [NetworkNodeId, NetworkNodeId, number, number, number, number]
 export function NetworkVisualization({ language }: { language: Language }) {
   const [active, setActive] = useState<NetworkNodeId>("ai");
   const [hovered, setHovered] = useState<NetworkNodeId | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
   const highlighted = hovered ?? active;
   const activeNode = nodes.find((node) => node.id === active);
   const detail = t.networkDetails[active];
 
+  // Freeze the flowing lines/pulses while the hero is scrolled out of view —
+  // off-screen CSS animations otherwise keep spending paint budget the radar
+  // and other visible sections need.
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        node.setAttribute("data-idle", entry?.isIntersecting ? "false" : "true");
+      },
+      { threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="network-wrap universe-wrap">
+    <div className="network-wrap universe-wrap" ref={wrapRef}>
       <div className="network-topline">
         <span className="demo-label">
           <Sparkles size={12} />

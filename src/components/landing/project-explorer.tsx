@@ -1,7 +1,12 @@
-import { useState, type CSSProperties } from "react";
+import { Suspense, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, BrainCircuit, FlaskConical, Leaf, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/lazy-dialog";
 import { TiltCard } from "@/components/motion";
 import { copy, filterProjects, type Language, type Project, type ProjectFilter } from "./content";
 import { Reveal } from "./motion";
@@ -61,6 +66,11 @@ function ProjectCard({
 export function ProjectExplorer({ language }: { language: Language }) {
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [selected, setSelected] = useState<Project | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const selectProject = (project: Project) => {
+    setSelected(project);
+    setDetailOpen(true);
+  };
   const t = copy[language];
   const visibleProjects = filterProjects(filter);
 
@@ -100,39 +110,43 @@ export function ProjectExplorer({ language }: { language: Language }) {
             key={project.id}
             project={project}
             language={language}
-            onSelect={setSelected}
+            onSelect={selectProject}
             index={index}
           />
         ))}
       </div>
-      <Dialog
-        open={selected !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelected(null);
-        }}
-      >
-        <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
-          {selected && (
-            <>
-              <span className="demo-label w-fit">
-                <FlaskConical size={13} />
-                {t.demo}
-              </span>
-              <DialogTitle>{selected.name[language]}</DialogTitle>
-              <DialogDescription>{selected.description[language]}</DialogDescription>
-              <h3 className="text-sm font-medium">{t.skills}</h3>
-              <div className="tags" dir="ltr">
-                {selected.skills.map((skill) => (
-                  <span className="tag" key={skill}>
-                    {skill}
+      {selected !== null && (
+        <Suspense fallback={null}>
+          <Dialog
+            open={detailOpen}
+            onOpenChange={(open) => {
+              if (!open) setDetailOpen(false);
+            }}
+          >
+            <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
+              {selected && (
+                <>
+                  <span className="demo-label w-fit">
+                    <FlaskConical size={13} />
+                    {t.demo}
                   </span>
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground">{t.demoText}</p>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+                  <DialogTitle>{selected.name[language]}</DialogTitle>
+                  <DialogDescription>{selected.description[language]}</DialogDescription>
+                  <h3 className="text-sm font-medium">{t.skills}</h3>
+                  <div className="tags" dir="ltr">
+                    {selected.skills.map((skill) => (
+                      <span className="tag" key={skill}>
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted-foreground">{t.demoText}</p>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+        </Suspense>
+      )}
     </section>
   );
 }

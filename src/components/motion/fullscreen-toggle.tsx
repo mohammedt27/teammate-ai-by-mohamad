@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Maximize, Minimize, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/lazy-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFullscreen } from "./fullscreen-provider";
 import { Magnetic } from "./magnetic";
@@ -16,6 +21,7 @@ import { ReactiveGlass } from "./reactive-glass";
 export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
   const { isFullscreen, isSupported, isStandalone, toggleFullscreen } = useFullscreen();
   const [pwaDialogOpen, setPwaDialogOpen] = useState(false);
+  const [pwaDialogShown, setPwaDialogShown] = useState(false);
   const ar = language === "ar";
 
   const label = isFullscreen
@@ -46,6 +52,7 @@ export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
     }
     const outcome = await toggleFullscreen();
     if (outcome === "unsupported") {
+      setPwaDialogShown(true);
       setPwaDialogOpen(true);
     }
   };
@@ -82,24 +89,28 @@ export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
         </Tooltip>
       </TooltipProvider>
 
-      <Dialog open={pwaDialogOpen} onOpenChange={setPwaDialogOpen}>
-        <DialogContent className="preview-dialog" dir={ar ? "rtl" : "ltr"}>
-          <span className="feature-icon">
-            <Smartphone />
-          </span>
-          <DialogTitle>
-            {ar ? "تجربة تطبيق كاملة عبر الشاشة الرئيسية" : "Standalone Fullscreen Experience"}
-          </DialogTitle>
-          <DialogDescription>
-            {ar
-              ? "متصفحك الحالي لا يدعم وضع ملء الشاشة المباشر. يمكنك تشغيل TEAMMATE AI كتطبيق مستقل بملء الشاشة عبر قائمة المشاركة ثم اختيار «إضافة إلى الشاشة الرئيسية»."
-              : "Your current browser does not support native fullscreen. You can launch TEAMMATE AI as a dedicated standalone fullscreen app via the browser Share menu → Add to Home Screen."}
-          </DialogDescription>
-          <Button variant="hero" onClick={() => setPwaDialogOpen(false)}>
-            {ar ? "حسناً" : "Got it"}
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {pwaDialogShown && (
+        <Suspense fallback={null}>
+          <Dialog open={pwaDialogOpen} onOpenChange={setPwaDialogOpen}>
+            <DialogContent className="preview-dialog" dir={ar ? "rtl" : "ltr"}>
+              <span className="feature-icon">
+                <Smartphone />
+              </span>
+              <DialogTitle>
+                {ar ? "تجربة تطبيق كاملة عبر الشاشة الرئيسية" : "Standalone Fullscreen Experience"}
+              </DialogTitle>
+              <DialogDescription>
+                {ar
+                  ? "متصفحك الحالي لا يدعم وضع ملء الشاشة المباشر. يمكنك تشغيل TEAMMATE AI كتطبيق مستقل بملء الشاشة عبر قائمة المشاركة ثم اختيار «إضافة إلى الشاشة الرئيسية»."
+                  : "Your current browser does not support native fullscreen. You can launch TEAMMATE AI as a dedicated standalone fullscreen app via the browser Share menu → Add to Home Screen."}
+              </DialogDescription>
+              <Button variant="hero" onClick={() => setPwaDialogOpen(false)}>
+                {ar ? "حسناً" : "Got it"}
+              </Button>
+            </DialogContent>
+          </Dialog>
+        </Suspense>
+      )}
     </>
   );
 }

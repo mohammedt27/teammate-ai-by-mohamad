@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Language } from "@/components/landing/content";
-import { prefersReducedMotion } from "@/components/motion";
+import { prefersReducedMotion, useRafPointerMove } from "@/components/motion";
 import {
   isBeamDetecting,
   polarToCartesian,
@@ -39,6 +39,14 @@ function buildSweepPath(radius: number, sweepSpanDeg = 68): string {
 
 const SWEEP_PATH = buildSweepPath(MAX_RADIUS, 68);
 
+/**
+ * Rounds computed coordinates to 2 decimals so the trig results rendered by
+ * the server (Node) and the browser stringify identically during hydration.
+ */
+function roundCoord(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 export function RadarCanvas({
   language,
   visibleIds,
@@ -66,18 +74,24 @@ export function RadarCanvas({
     let frame = 0;
     let lastTime = performance.now();
     let lastPrintedDeg = -1;
+    let inView = true;
+    let tabVisible = typeof document === "undefined" || !document.hidden;
 
     const step = (now: number) => {
+      if (!inView || !tabVisible) {
+        frame = 0;
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       angleRef.current = (angleRef.current + dt * 36) % 360;
       const angle = angleRef.current;
 
       if (sweepGroupRef.current) {
-        sweepGroupRef.current.setAttribute(
-          "transform",
-          `rotate(${angle.toFixed(2)} ${CENTER} ${CENTER})`,
-        );
+        // CSS transform (compositor layer via .radar-sweep { will-change })
+        // instead of the SVG transform attribute, which repainted the whole
+        // 600x600 radar — gradients included — on every frame.
+        sweepGroupRef.current.style.transform = `rotate(${angle.toFixed(2)}deg)`;
       }
 
       const roundedDeg = Math.floor(angle);
@@ -102,23 +116,50 @@ export function RadarCanvas({
       frame = requestAnimationFrame(step);
     };
 
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [paused, visibleIds, bearingRef]);
+    const start = () => {
+      if (frame !== 0 || !inView || !tabVisible) return;
+      lastTime = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (frame !== 0) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    stage.style.setProperty("--radar-rx", `${(-ny * 4.2).toFixed(2)}deg`);
-    stage.style.setProperty("--radar-ry", `${(nx * 4.2).toFixed(2)}deg`);
-    stage.style.setProperty("--radar-gx", `${Math.round(((nx + 1) / 2) * 100)}%`);
-    stage.style.setProperty("--radar-gy", `${Math.round(((ny + 1) / 2) * 100)}%`);
-  };
+    const node = stageRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (node && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry?.isIntersecting ?? true;
+          // Freeze the radar's CSS loops too while it is off-screen so they
+          // do not burn style/paint budget behind the visible sections.
+          node.classList.toggle("is-idle", !inView || !tabVisible);
+          if (inView) start();
+          else stop();
+        },
+        { threshold: 0 },
+      );
+      observer.observe(node);
+    }
+
+    const onVisibility = () => {
+      tabVisible = !document.hidden;
+      node?.classList.toggle("is-idle", !tabVisible || !inView);
+      if (tabVisible) start();
+      else stop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    start();
+
+    return () => {
+      stop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [paused, visibleIds, bearingRef]);
 
   const handlePointerLeave = () => {
     const stage = stageRef.current;
@@ -127,6 +168,23 @@ export function RadarCanvas({
     stage.style.setProperty("--radar-ry", "0deg");
     setHoveredId(null);
   };
+
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(
+    ({ clientX, clientY, pointerType }) => {
+      if (pointerType !== "mouse" || prefersReducedMotion()) return;
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+      stage.style.setProperty("--radar-rx", `${(-ny * 4.2).toFixed(2)}deg`);
+      stage.style.setProperty("--radar-ry", `${(nx * 4.2).toFixed(2)}deg`);
+      stage.style.setProperty("--radar-gx", `${Math.round(((nx + 1) / 2) * 100)}%`);
+      stage.style.setProperty("--radar-gy", `${Math.round(((ny + 1) / 2) * 100)}%`);
+    },
+    handlePointerLeave,
+  );
 
   const hoveredSignal =
     hoveredId && visibleIds.has(hoveredId)
@@ -141,8 +199,8 @@ export function RadarCanvas({
     <div
       ref={stageRef}
       className="radar-stage"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       role="region"
       aria-label={t.radarAria}
     >
@@ -212,10 +270,10 @@ export function RadarCanvas({
               return (
                 <line
                   key={deg}
-                  x1={CENTER + Math.cos(rad) * inner}
-                  y1={CENTER + Math.sin(rad) * inner}
-                  x2={CENTER + Math.cos(rad) * outer}
-                  y2={CENTER + Math.sin(rad) * outer}
+                  x1={roundCoord(CENTER + Math.cos(rad) * inner)}
+                  y1={roundCoord(CENTER + Math.sin(rad) * inner)}
+                  x2={roundCoord(CENTER + Math.cos(rad) * outer)}
+                  y2={roundCoord(CENTER + Math.sin(rad) * outer)}
                   className={major ? "is-major" : undefined}
                 />
               );
@@ -263,8 +321,13 @@ export function RadarCanvas({
             ))}
           </g>
 
-          {/* Rotating sweep beam */}
-          <g ref={sweepGroupRef} transform={`rotate(24 ${CENTER} ${CENTER})`}>
+          {/* Rotating sweep beam — rotation driven via style.transform for
+              compositor-friendly updates; see .radar-sweep in styles.css */}
+          <g
+            ref={sweepGroupRef}
+            className="radar-sweep"
+            style={{ transform: `rotate(24deg)` }}
+          >
             <path d={SWEEP_PATH} fill="url(#radar-sweep-grad)" />
             <line
               x1={CENTER}
@@ -288,8 +351,8 @@ export function RadarCanvas({
             const isVisible = visibleIds.has(signal.id);
             const isSelected = selectedId === signal.id;
             const style = {
-              left: `${(pt.x / SIZE) * 100}%`,
-              top: `${(pt.y / SIZE) * 100}%`,
+              left: `${roundCoord((pt.x / SIZE) * 100)}%`,
+              top: `${roundCoord((pt.y / SIZE) * 100)}%`,
               "--pulse-duration": `${signal.pulseDuration}s`,
               "--pulse-delay": `${signal.pulseDelay}s`,
             } as CSSProperties;

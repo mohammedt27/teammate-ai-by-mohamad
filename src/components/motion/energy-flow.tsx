@@ -5,6 +5,43 @@ import { prefersReducedMotion } from "./motion-config";
  * 04. Energy Flow System — subtle neural-network energy bridge between
  * landing sections. A light pulse travels along the SVG path as the user scrolls.
  */
+const flowEntries = new Set<{ node: HTMLElement }>();
+let flowRafId = 0;
+let flowListening = false;
+
+function updateAllEnergyFlows() {
+  flowRafId = 0;
+  const vh = window.innerHeight || 1;
+  for (const { node } of flowEntries) {
+    const rect = node.getBoundingClientRect();
+    const progress = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+    node.style.setProperty("--energy-progress", progress.toFixed(4));
+  }
+}
+
+function scheduleFlowUpdate() {
+  if (flowRafId !== 0) return;
+  flowRafId = window.requestAnimationFrame(updateAllEnergyFlows);
+}
+
+function ensureFlowListeners() {
+  if (flowListening || typeof window === "undefined") return;
+  flowListening = true;
+  window.addEventListener("scroll", scheduleFlowUpdate, { passive: true });
+  window.addEventListener("resize", scheduleFlowUpdate, { passive: true });
+}
+
+function cleanupFlowListeners() {
+  if (!flowListening || flowEntries.size > 0 || typeof window === "undefined") return;
+  flowListening = false;
+  window.removeEventListener("scroll", scheduleFlowUpdate);
+  window.removeEventListener("resize", scheduleFlowUpdate);
+  if (flowRafId !== 0) {
+    window.cancelAnimationFrame(flowRafId);
+    flowRafId = 0;
+  }
+}
+
 export function EnergyFlow({
   variant = "primary",
 }: {
@@ -16,27 +53,14 @@ export function EnergyFlow({
   useEffect(() => {
     const node = containerRef.current;
     if (!node || prefersReducedMotion()) return;
-    let frame = 0;
+    const entry = { node };
+    flowEntries.add(entry);
+    ensureFlowListeners();
+    scheduleFlowUpdate();
 
-    const update = () => {
-      frame = 0;
-      const rect = node.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const progress = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
-      node.style.setProperty("--energy-progress", progress.toFixed(4));
-    };
-
-    const onScroll = () => {
-      if (frame === 0) frame = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame !== 0) window.cancelAnimationFrame(frame);
+      flowEntries.delete(entry);
+      cleanupFlowListeners();
     };
   }, []);
 

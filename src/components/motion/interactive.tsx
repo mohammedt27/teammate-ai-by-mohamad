@@ -1,5 +1,6 @@
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { computeTiltAngles, prefersReducedMotion, TILT_MAX_DEG } from "./motion-config";
+import { useRafPointerMove } from "./use-raf-pointer";
 
 /**
  * Adds subtle pointer-driven 3D tilt and ambient spotlight to interactive cards.
@@ -16,14 +17,22 @@ export function TiltCard({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
+  const handlePointerLeave = () => {
+    const node = ref.current;
+    if (!node) return;
+    node.style.setProperty("--tilt-rx", "0deg");
+    node.style.setProperty("--tilt-ry", "0deg");
+    node.removeAttribute("data-tilting");
+  };
+
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(({ clientX, clientY, pointerType }) => {
+    if (pointerType !== "mouse" || prefersReducedMotion()) return;
     const node = ref.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    const relX = (event.clientX - rect.left) / rect.width;
-    const relY = (event.clientY - rect.top) / rect.height;
+    const relX = (clientX - rect.left) / rect.width;
+    const relY = (clientY - rect.top) / rect.height;
     const { rotateX, rotateY } = computeTiltAngles({
       relativeX: relX,
       relativeY: relY,
@@ -34,22 +43,14 @@ export function TiltCard({
     node.style.setProperty("--glow-x", `${Math.round(relX * 100)}%`);
     node.style.setProperty("--glow-y", `${Math.round(relY * 100)}%`);
     node.setAttribute("data-tilting", "true");
-  };
-
-  const handlePointerLeave = () => {
-    const node = ref.current;
-    if (!node) return;
-    node.style.setProperty("--tilt-rx", "0deg");
-    node.style.setProperty("--tilt-ry", "0deg");
-    node.removeAttribute("data-tilting");
-  };
+  }, handlePointerLeave);
 
   return (
     <div
       ref={ref}
       className={`tilt-card ${className}`.trim()}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
     >
       {children}
     </div>

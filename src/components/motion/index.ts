@@ -20,6 +20,7 @@ export {
 export { ParallaxLayer } from "./parallax";
 export { useScrollProgress } from "./use-scroll-progress";
 export { usePointerAtmosphere } from "./use-pointer-atmosphere";
+export { useRafPointerMove } from "./use-raf-pointer";
 export { AmbientBackdrop, type AmbientVariant } from "./ambient-backdrop";
 export { FloatingObjects, type FloatingSceneVariant } from "./floating-objects";
 export { TiltCard, StepTransition } from "./interactive";

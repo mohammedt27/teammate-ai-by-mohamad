@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -20,10 +20,17 @@ import {
   Check,
   ChevronDown,
   Handshake,
+  LogOut,
   Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  prefetchDialog,
+} from "@/components/ui/lazy-dialog";
 import networkImage from "@/assets/team-network.jpg";
 import {
   AmbientBackdrop,
@@ -43,6 +50,14 @@ import { ProjectExplorer } from "./project-explorer";
 import { Reveal } from "./motion";
 import { InnovationRadar } from "@/components/radar/innovation-radar";
 import { HeroTypography, SignatureTypography } from "./living-typography";
+import { useAuth } from "@/components/auth/auth-provider";
+import { authCopy } from "@/components/auth/auth-copy";
+
+// The real sign-up/log-in dialog (Radix tabs + form) loads on demand so it
+// never blocks the landing page's critical path.
+const AuthDialog = lazy(() =>
+  import("@/components/auth/auth-dialog").then((m) => ({ default: m.AuthDialog })),
+);
 
 function Brand() {
   return (
@@ -122,15 +137,29 @@ export function LandingPage() {
   const [language, setLanguage] = useState<Language>(defaultLanguage);
   const [menu, setMenu] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState("home");
-  const [dialog, setDialog] = useState<"account" | "contact" | null>(null);
+  const [dialog, setDialog] = useState<"auth" | "preview" | "contact" | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const openDialog = (kind: "auth" | "preview" | "contact") => {
+    setDialog(kind);
+    setDialogOpen(true);
+  };
   const { scrolled, barRef } = useScrollProgress();
+  const { status, user, signOut } = useAuth();
   const t = copy[language];
+  const tAuth = authCopy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
+
+  // Warm the Radix dialog chunk after the landing page settles so preview
+  // dialogs open instantly without blocking first render or hydration.
+  useEffect(() => {
+    const timer = window.setTimeout(() => prefetchDialog(), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -154,7 +183,7 @@ export function LandingPage() {
 
   const toggleLanguage = () => setLanguage((value) => (value === "ar" ? "en" : "ar"));
   const discover = () => {
-    setDialog(null);
+    setDialogOpen(false);
     setMenu(false);
     setActiveAnchor("projects");
     document.getElementById("projects")?.scrollIntoView({
@@ -203,15 +232,45 @@ export function LandingPage() {
               {language === "ar" ? "EN" : "AR"}
             </Button>
             <FullscreenToggle language={language} />
-            <Button variant="ghost" className="login-button" onClick={() => setDialog("account")}>
-              {t.login}
-            </Button>
-            <Magnetic strength={5} className="signup-button">
-              <Button variant="hero" onClick={() => setDialog("account")}>
-                {t.signup}
-                <Arrow />
-              </Button>
-            </Magnetic>
+            {status === "authenticated" && user ? (
+              <>
+                <span className="user-chip" title={user.email ?? undefined}>
+                  <span className="user-chip-avatar" aria-hidden="true">
+                    {(user.email ?? "?").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="user-chip-email" dir="ltr">
+                    {user.email && user.email.length > 22
+                      ? `${user.email.slice(0, 21)}…`
+                      : (user.email ?? user.id.slice(0, 8))}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  className="logout-button"
+                  aria-label={tAuth.signOut}
+                  onClick={() => void signOut()}
+                >
+                  <LogOut size={14} />
+                  <span className="logout-label">{tAuth.signOut}</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  className="login-button"
+                  onClick={() => openDialog("auth")}
+                >
+                  {t.login}
+                </Button>
+                <Magnetic strength={5} className="signup-button">
+                  <Button variant="hero" onClick={() => openDialog("auth")}>
+                    {t.signup}
+                    <Arrow />
+                  </Button>
+                </Magnetic>
+              </>
+            )}
             <Button
               size="icon"
               variant="ghost"
@@ -251,7 +310,7 @@ export function LandingPage() {
               <p className="hero-subtitle">{t.subtitle}</p>
               <div className="hero-actions">
                 <Magnetic strength={6}>
-                  <Button variant="hero" onClick={() => setDialog("account")}>
+                  <Button variant="hero" onClick={() => openDialog("auth")}>
                     {t.start}
                     <Arrow />
                   </Button>
@@ -343,7 +402,7 @@ export function LandingPage() {
         <EnergyFlow variant="cyan" />
 
         <ProductPreview language={language} />
-        <InnovationRadar language={language} onOpenPreview={() => setDialog("account")} />
+        <InnovationRadar language={language} onOpenPreview={() => openDialog("preview")} />
         <EnergyFlow variant="violet" />
         <ProjectExplorer language={language} />
 
@@ -357,7 +416,7 @@ export function LandingPage() {
             <h2>{t.finalTitle}</h2>
             <p>{t.finalSubtitle}</p>
             <Magnetic strength={6}>
-              <Button variant="hero" onClick={() => setDialog("account")}>
+              <Button variant="hero" onClick={() => openDialog("auth")}>
                 {t.finalButton}
                 <Arrow />
               </Button>
@@ -396,7 +455,7 @@ export function LandingPage() {
             </div>
             <div className="footer-column">
               <h3>{t.contact}</h3>
-              <button className="footer-contact" onClick={() => setDialog("contact")}>
+              <button className="footer-contact" onClick={() => openDialog("contact")}>
                 <Mail />
                 {t.contactPlaceholder}
               </button>
@@ -417,24 +476,39 @@ export function LandingPage() {
         </Reveal>
       </footer>
 
-      <Dialog
-        open={dialog !== null}
-        onOpenChange={(open) => {
-          if (!open) setDialog(null);
-        }}
-      >
-        <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
-          <span className="feature-icon">{dialog === "contact" ? <Mail /> : <Rocket />}</span>
-          <DialogTitle>{dialog === "contact" ? t.contactTitle : t.comingTitle}</DialogTitle>
-          <DialogDescription>
-            {dialog === "contact" ? t.contactText : t.comingText}
-          </DialogDescription>
-          <Button variant="hero" onClick={discover}>
-            {t.back}
-            <Arrow />
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {dialog === "auth" && (
+        <Suspense fallback={null}>
+          <AuthDialog
+            open={dialogOpen}
+            onOpenChange={(open) => {
+              if (!open) setDialogOpen(false);
+            }}
+            language={language}
+          />
+        </Suspense>
+      )}
+      {(dialog === "contact" || dialog === "preview") && (
+        <Suspense fallback={null}>
+          <Dialog
+            open={dialogOpen}
+            onOpenChange={(open) => {
+              if (!open) setDialogOpen(false);
+            }}
+          >
+            <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
+              <span className="feature-icon">{dialog === "contact" ? <Mail /> : <Rocket />}</span>
+              <DialogTitle>{dialog === "contact" ? t.contactTitle : t.comingTitle}</DialogTitle>
+              <DialogDescription>
+                {dialog === "contact" ? t.contactText : t.comingText}
+              </DialogDescription>
+              <Button variant="hero" onClick={discover}>
+                {t.back}
+                <Arrow />
+              </Button>
+            </DialogContent>
+          </Dialog>
+        </Suspense>
+      )}
     </div>
   );
 }
