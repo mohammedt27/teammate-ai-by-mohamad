@@ -14,16 +14,10 @@ import { lazy } from "react";
 const dialogModule = () => import("./dialog");
 
 export const Dialog = lazy(() => dialogModule().then((m) => ({ default: m.Dialog })));
-export const DialogTrigger = lazy(() =>
-  dialogModule().then((m) => ({ default: m.DialogTrigger })),
-);
+export const DialogTrigger = lazy(() => dialogModule().then((m) => ({ default: m.DialogTrigger })));
 export const DialogClose = lazy(() => dialogModule().then((m) => ({ default: m.DialogClose })));
-export const DialogOverlay = lazy(() =>
-  dialogModule().then((m) => ({ default: m.DialogOverlay })),
-);
-export const DialogContent = lazy(() =>
-  dialogModule().then((m) => ({ default: m.DialogContent })),
-);
+export const DialogOverlay = lazy(() => dialogModule().then((m) => ({ default: m.DialogOverlay })));
+export const DialogContent = lazy(() => dialogModule().then((m) => ({ default: m.DialogContent })));
 export const DialogHeader = lazy(() => dialogModule().then((m) => ({ default: m.DialogHeader })));
 export const DialogFooter = lazy(() => dialogModule().then((m) => ({ default: m.DialogFooter })));
 export const DialogTitle = lazy(() => dialogModule().then((m) => ({ default: m.DialogTitle })));

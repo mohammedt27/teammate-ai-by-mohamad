@@ -25,25 +25,28 @@ export function TiltCard({
     node.removeAttribute("data-tilting");
   };
 
-  const { onPointerMove, onPointerLeave } = useRafPointerMove(({ clientX, clientY, pointerType }) => {
-    if (pointerType !== "mouse" || prefersReducedMotion()) return;
-    const node = ref.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const relX = (clientX - rect.left) / rect.width;
-    const relY = (clientY - rect.top) / rect.height;
-    const { rotateX, rotateY } = computeTiltAngles({
-      relativeX: relX,
-      relativeY: relY,
-      maxDeg,
-    });
-    node.style.setProperty("--tilt-rx", `${rotateX}deg`);
-    node.style.setProperty("--tilt-ry", `${rotateY}deg`);
-    node.style.setProperty("--glow-x", `${Math.round(relX * 100)}%`);
-    node.style.setProperty("--glow-y", `${Math.round(relY * 100)}%`);
-    node.setAttribute("data-tilting", "true");
-  }, handlePointerLeave);
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(
+    ({ clientX, clientY, pointerType }) => {
+      if (pointerType !== "mouse" || prefersReducedMotion()) return;
+      const node = ref.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      const { rotateX, rotateY } = computeTiltAngles({
+        relativeX: relX,
+        relativeY: relY,
+        maxDeg,
+      });
+      node.style.setProperty("--tilt-rx", `${rotateX}deg`);
+      node.style.setProperty("--tilt-ry", `${rotateY}deg`);
+      node.style.setProperty("--glow-x", `${Math.round(relX * 100)}%`);
+      node.style.setProperty("--glow-y", `${Math.round(relY * 100)}%`);
+      node.setAttribute("data-tilting", "true");
+    },
+    handlePointerLeave,
+  );
 
   return (
     <div

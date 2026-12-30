@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://teammate-ai-by-mohamad.lovable.app/sitemap.xml

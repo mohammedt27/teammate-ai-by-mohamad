@@ -12,10 +12,7 @@ interface PointerSample {
  * custom properties; running that once per frame instead of once per native
  * event avoids layout thrash on high polling-rate mice and trackpads.
  */
-export function useRafPointerMove(
-  handler: (sample: PointerSample) => void,
-  onLeave?: () => void,
-) {
+export function useRafPointerMove(handler: (sample: PointerSample) => void, onLeave?: () => void) {
   const handlerRef = useRef(handler);
   const leaveRef = useRef(onLeave);
   handlerRef.current = handler;

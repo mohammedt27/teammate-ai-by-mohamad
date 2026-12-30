@@ -12,24 +12,57 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { alternateLinks, imageMeta } from "@/lib/seo";
 import { FullscreenProvider, PageTransition, SystemAwakening } from "@/components/motion";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { isLanguage, LanguageProvider, useLanguage } from "@/components/language/language-provider";
+import type { Language } from "@/components/landing/content";
+
+const statusCopy = {
+  ar: {
+    notFoundTitle: "الصفحة غير موجودة",
+    notFoundHeading: "لم نعثر على هذه الصفحة",
+    notFoundText:
+      "ربما تم نقل الصفحة أو لم تعد متاحة. يمكنك العودة إلى الرئيسية ومتابعة الاستكشاف.",
+    errorHeading: "تعذّر تحميل هذه الصفحة",
+    errorText: "حدث خطأ غير متوقع. جرّب إعادة المحاولة أو العودة إلى الرئيسية.",
+    tryAgain: "إعادة المحاولة",
+    goHome: "العودة إلى الرئيسية",
+  },
+  en: {
+    notFoundTitle: "Page not found",
+    notFoundHeading: "We couldn't find this page",
+    notFoundText: "The page you're looking for doesn't exist or has been moved.",
+    errorHeading: "This page didn't load",
+    errorText: "Something went wrong on our end. You can try refreshing or head back home.",
+    tryAgain: "Try again",
+    goHome: "Go home",
+  },
+} satisfies Record<Language, Record<string, string>>;
+
+/** Works inside LanguageProvider and in standalone error boundaries. */
+function useStatusLanguage(): Language {
+  const { language } = useLanguage();
+  if (typeof document === "undefined") return language;
+  return isLanguage(document.documentElement.lang) ? document.documentElement.lang : language;
+}
 
 function NotFoundComponent() {
+  const t = statusCopy[useStatusLanguage()];
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
+        <h1 dir="ltr" className="text-7xl font-bold text-foreground">
+          404
+        </h1>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t.notFoundHeading}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t.notFoundText}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            {t.goHome}
           </Link>
         </div>
       </div>
@@ -40,6 +73,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const t = statusCopy[useStatusLanguage()];
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -47,12 +81,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t.errorHeading}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.errorText}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -61,13 +91,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {t.tryAgain}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t.goHome}
           </a>
         </div>
       </div>
@@ -85,15 +115,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "TEAMMATE AI" },
       { title: "TEAMMATE AI" },
-      { name: "description", content: "Find your people. Build something great." },
+      {
+        name: "description",
+        content:
+          "اكتشف زملاء يشاركونك طموحك، كوّن فريقك، وحوّل أفكارك إلى مشاريع حقيقية مع TEAMMATE AI.",
+      },
       { name: "author", content: "Mohammed Tareq — Founder and Original Creator of TEAMMATE AI" },
       {
         name: "copyright",
         content: "© 2026 TEAMMATE AI. All rights reserved. Created and founded by Mohammed Tareq.",
       },
-      { property: "og:title", content: "TEAMMATE AI" },
-      { property: "og:description", content: "Find your people. Build something great." },
+      { property: "og:title", content: "TEAMMATE AI — لا تبنِ مشروعك وحدك" },
+      {
+        property: "og:description",
+        content: "منصة تجمع الطلاب والمطورين والمبتكرين لاكتشاف المشاريع وتكوين فرق متكاملة.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "ar_IQ" },
+      { property: "og:locale:alternate", content: "en_US" },
+      ...imageMeta(),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -110,6 +150,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      ...alternateLinks("/"),
     ],
   }),
   shellComponent: RootShell,
@@ -137,15 +178,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <FullscreenProvider>
-          <SystemAwakening />
-          <PageTransition>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </PageTransition>
-        </FullscreenProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <FullscreenProvider>
+            <SystemAwakening />
+            <PageTransition>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </PageTransition>
+          </FullscreenProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

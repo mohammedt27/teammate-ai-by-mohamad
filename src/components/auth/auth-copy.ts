@@ -24,6 +24,19 @@ export interface AuthCopy {
   switchToSignIn: string;
   confirmNoticeTitle: string;
   confirmNoticeText: string;
+  forgotPassword: string;
+  forgotTitle: string;
+  forgotDescription: string;
+  forgotSubmit: string;
+  forgotSentTitle: string;
+  forgotSentText: string;
+  updatePasswordTitle: string;
+  updatePasswordDescription: string;
+  newPassword: string;
+  newPasswordPlaceholder: string;
+  updateSubmit: string;
+  updateSuccess: string;
+  backToSignIn: string;
   signOut: string;
   notConfigured: string;
   errors: {
@@ -33,6 +46,7 @@ export interface AuthCopy {
     weakPassword: string;
     invalidEmail: string;
     rateLimited: string;
+    expiredLink: string;
     generic: string;
   };
 }
@@ -58,6 +72,19 @@ export const authCopy: Record<Language, AuthCopy> = {
     switchToSignIn: "تسجيل الدخول",
     confirmNoticeTitle: "تحقّق من بريدك",
     confirmNoticeText: "أرسلنا رابط تأكيد إلى بريدك — افتح الرابط لتفعيل حسابك ثم سجّل الدخول.",
+    forgotPassword: "نسيت كلمة المرور؟",
+    forgotTitle: "إعادة تعيين كلمة المرور",
+    forgotDescription: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لتعيين كلمة مرور جديدة.",
+    forgotSubmit: "إرسال رابط التعيين",
+    forgotSentTitle: "تحقّق من بريدك",
+    forgotSentText: "أرسلنا رابط إعادة التعيين إلى بريدك — افتح الرابط لاختيار كلمة مرور جديدة.",
+    updatePasswordTitle: "تعيين كلمة مرور جديدة",
+    updatePasswordDescription: "اختر كلمة مرور جديدة لحسابك، ثم سجّل الدخول بها.",
+    newPassword: "كلمة المرور الجديدة",
+    newPasswordPlaceholder: "٦ أحرف على الأقل",
+    updateSubmit: "حفظ كلمة المرور",
+    updateSuccess: "تم تحديث كلمة المرور بنجاح — يمكنك تسجيل الدخول الآن.",
+    backToSignIn: "العودة إلى تسجيل الدخول",
     signOut: "تسجيل الخروج",
     notConfigured: "خدمة الحساب غير مهيأة بعد — أضف بيانات Supabase لتفعيل التسجيل والدخول.",
     errors: {
@@ -67,6 +94,7 @@ export const authCopy: Record<Language, AuthCopy> = {
       weakPassword: "كلمة المرور ضعيفة — استخدم ٦ أحرف على الأقل.",
       invalidEmail: "صيغة البريد الإلكتروني غير صحيحة.",
       rateLimited: "محاولات كثيرة في وقت قصير — انتظر قليلاً ثم أعد المحاولة.",
+      expiredLink: "انتهت صلاحية الرابط — اطلب رابطاً جديداً.",
       generic: "حدث خطأ — تحقق من اتصالك وأعد المحاولة.",
     },
   },
@@ -91,6 +119,21 @@ export const authCopy: Record<Language, AuthCopy> = {
     confirmNoticeTitle: "Check your email",
     confirmNoticeText:
       "We sent a confirmation link to your address — open it to activate your account, then log in.",
+    forgotPassword: "Forgot password?",
+    forgotTitle: "Reset your password",
+    forgotDescription:
+      "Enter your email and we'll send you a secure link to choose a new password.",
+    forgotSubmit: "Send reset link",
+    forgotSentTitle: "Check your email",
+    forgotSentText:
+      "We sent a password reset link to your address — open it to choose a new password.",
+    updatePasswordTitle: "Choose a new password",
+    updatePasswordDescription: "Pick a new password for your account, then log in with it.",
+    newPassword: "New password",
+    newPasswordPlaceholder: "At least 6 characters",
+    updateSubmit: "Save password",
+    updateSuccess: "Your password has been updated — you can log in now.",
+    backToSignIn: "Back to log in",
     signOut: "Log out",
     notConfigured:
       "The account service isn't configured yet — add the Supabase credentials to enable sign-up and log-in.",
@@ -101,6 +144,7 @@ export const authCopy: Record<Language, AuthCopy> = {
       weakPassword: "Password is too weak — use at least 6 characters.",
       invalidEmail: "That email address doesn't look valid.",
       rateLimited: "Too many attempts — wait a moment and try again.",
+      expiredLink: "This link has expired — request a new one.",
       generic: "Something went wrong — check your connection and try again.",
     },
   },
@@ -124,6 +168,9 @@ export function authErrorMessage(code: string, copy: AuthCopy): string {
     case "over_rate_limit":
     case "rate_limit_exceeded":
       return copy.errors.rateLimited;
+    case "otp_expired":
+    case "flow_state_expired":
+      return copy.errors.expiredLink;
     case "not_configured":
       return copy.notConfigured;
     default:

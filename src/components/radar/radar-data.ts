@@ -285,7 +285,7 @@ export function polarToCartesian(
 export function sweepTrailDistanceDeg(beamAngleDeg: number, nodeAngleDeg: number): number {
   const normalizedBeam = ((beamAngleDeg % 360) + 360) % 360;
   const normalizedNode = ((nodeAngleDeg % 360) + 360) % 360;
-  return ((normalizedBeam - normalizedNode) % 360 + 360) % 360;
+  return (((normalizedBeam - normalizedNode) % 360) + 360) % 360;
 }
 
 export function isBeamDetecting(
@@ -341,7 +341,8 @@ export const radarCopy = {
     actionPreview: "حجز اهتمام (قريباً)",
     actionClose: "إغلاق التفاصيل",
     discoveryHeading: "إشارات مختارة للاستكشاف",
-    discoverySubheading: "تتزامن هذه البطاقات مباشرة مع تصفية الرادار وتعرض نفس الإشارات التوضيحية.",
+    discoverySubheading:
+      "تتزامن هذه البطاقات مباشرة مع تصفية الرادار وتعرض نفس الإشارات التوضيحية.",
     discoverAction: "استكشف الإشارة",
     selectedBadge: "محددة على الرادار",
   },
@@ -389,7 +390,8 @@ export const radarCopy = {
     actionPreview: "Express Interest (Preview)",
     actionClose: "Clear Selection",
     discoveryHeading: "Selected Opportunity Previews",
-    discoverySubheading: "Synced directly with the radar filter using the same demonstration dataset.",
+    discoverySubheading:
+      "Synced directly with the radar filter using the same demonstration dataset.",
     discoverAction: "Inspect Signal",
     selectedBadge: "Highlighted on Radar",
   },

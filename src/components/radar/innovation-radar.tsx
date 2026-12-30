@@ -120,7 +120,10 @@ export function InnovationRadar({
             <div className="radar-hud-metric">
               <span>{t.hudStatus}</span>
               <strong className="radar-status-live">
-                <span className={`radar-live-dot ${paused ? "is-paused" : ""}`} aria-hidden="true" />
+                <span
+                  className={`radar-live-dot ${paused ? "is-paused" : ""}`}
+                  aria-hidden="true"
+                />
                 {paused ? t.hudPaused : t.hudScanning}
               </strong>
             </div>

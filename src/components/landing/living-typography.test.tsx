@@ -1,18 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import {
-  HeroTypography,
-  SIGNATURE_PHRASES,
-  SignatureTypography,
-} from "./living-typography";
+import { HeroTypography, SIGNATURE_PHRASES, SignatureTypography } from "./living-typography";
 
 describe("Living typography", () => {
   it("preserves the three exact signature phrases", () => {
-    expect(SIGNATURE_PHRASES).toEqual([
-      "ONE IDEA.",
-      "MANY MINDS.",
-      "LIMITLESS POSSIBILITIES.",
-    ]);
+    expect(SIGNATURE_PHRASES).toEqual(["ONE IDEA.", "MANY MINDS.", "LIMITLESS POSSIBILITIES."]);
   });
 
   it("keeps the Arabic hero accessible without splitting Arabic letters", () => {

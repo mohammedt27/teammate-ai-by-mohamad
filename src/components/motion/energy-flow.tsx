@@ -42,11 +42,7 @@ function cleanupFlowListeners() {
   }
 }
 
-export function EnergyFlow({
-  variant = "primary",
-}: {
-  variant?: "primary" | "cyan" | "violet";
-}) {
+export function EnergyFlow({ variant = "primary" }: { variant?: "primary" | "cyan" | "violet" }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const gradId = useId().replace(/:/g, "");
 
@@ -65,11 +61,7 @@ export function EnergyFlow({
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className={`energy-flow energy-flow--${variant}`}
-      aria-hidden="true"
-    >
+    <div ref={containerRef} className={`energy-flow energy-flow--${variant}`} aria-hidden="true">
       <svg viewBox="0 0 640 72" fill="none" preserveAspectRatio="none">
         <defs>
           <linearGradient id={`ef-${gradId}`} x1="0%" y1="0%" x2="100%" y2="0%">

@@ -4,12 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/lazy-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/lazy-dialog";
 import type { Language } from "@/components/landing/content";
 import { useAuth } from "./auth-provider";
 import { authCopy, authErrorMessage } from "./auth-copy";
@@ -17,6 +12,8 @@ import { authCopy, authErrorMessage } from "./auth-copy";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type AuthTab = "signin" | "signup";
+type AuthMode = AuthTab | "forgot" | "update";
+type Notice = "confirm" | "forgotSent" | "updated" | null;
 
 interface AuthDialogProps {
   open: boolean;
@@ -48,32 +45,75 @@ function GoogleIcon() {
 }
 
 /**
- * Real sign-up / log-in dialog backed by Supabase Auth. Mounted lazily by the
- * landing page (Radix dialog primitives come from lazy-dialog), so it stays
- * out of the critical path until a visitor actually opens it.
+ * Real sign-up / log-in / password-recovery dialog backed by Supabase Auth.
+ * Mounted lazily by the landing page (Radix dialog primitives come from
+ * lazy-dialog), so it stays out of the critical path until a visitor opens it.
  */
 export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
-  const { configured, signIn, signUp, signInWithGoogle } = useAuth();
+  const {
+    configured,
+    recoveryMode,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    resetPassword,
+    updatePassword,
+    signOut,
+  } = useAuth();
   const t = authCopy[language];
-  const [tab, setTab] = useState<AuthTab>("signin");
+  const [mode, setMode] = useState<AuthMode>(recoveryMode ? "update" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  const [confirmSent, setConfirmSent] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    if (open) {
-      setErrorKey(null);
-      setConfirmSent(false);
-    }
-  }, [open]);
+    if (!open) return;
+    setErrorKey(null);
+    setNotice(null);
+    setMode(recoveryMode ? "update" : "signin");
+  }, [open, recoveryMode]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting) return;
     const trimmedEmail = email.trim();
+    if (mode === "forgot") {
+      if (!EMAIL_RE.test(trimmedEmail)) {
+        setErrorKey("validation_failed");
+        return;
+      }
+      setSubmitting(true);
+      setErrorKey(null);
+      try {
+        const result = await resetPassword(trimmedEmail);
+        if (result.code) setErrorKey(result.code);
+        else setNotice("forgotSent");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (mode === "update") {
+      if (password.length < 6) {
+        setErrorKey("weak_password");
+        return;
+      }
+      setSubmitting(true);
+      setErrorKey(null);
+      try {
+        const result = await updatePassword(password);
+        if (result.code) setErrorKey(result.code);
+        else setNotice("updated");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (!EMAIL_RE.test(trimmedEmail)) {
       setErrorKey("validation_failed");
       return;
@@ -86,15 +126,15 @@ export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
     setErrorKey(null);
     try {
       const result =
-        tab === "signin"
+        mode === "signin"
           ? await signIn(trimmedEmail, password)
           : await signUp(trimmedEmail, password);
       if (result.code) {
         setErrorKey(result.code);
         return;
       }
-      if (tab === "signup" && result.needsConfirmation) {
-        setConfirmSent(true);
+      if (mode === "signup" && result.needsConfirmation) {
+        setNotice("confirm");
         return;
       }
       onOpenChange(false);
@@ -116,71 +156,97 @@ export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
     }
   };
 
-  const renderForm = (prefix: string, submitLabel: string, passwordAutoComplete: string) => (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
-      <div className="auth-field">
-        <Label htmlFor={`auth-email-${prefix}`}>{t.email}</Label>
-        <Input
-          id={`auth-email-${prefix}`}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          dir="ltr"
-          placeholder={t.emailPlaceholder}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-      </div>
-      <div className="auth-field">
-        <Label htmlFor={`auth-password-${prefix}`}>{t.password}</Label>
-        <Input
-          id={`auth-password-${prefix}`}
-          type="password"
-          autoComplete={passwordAutoComplete}
-          dir="ltr"
-          placeholder={t.passwordPlaceholder}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          minLength={6}
-        />
-        {prefix === "signup" && <span className="auth-hint">{t.passwordHint}</span>}
-      </div>
-      {errorKey && (
-        <p className="auth-error" role="alert">
-          {authErrorMessage(errorKey, t)}
-        </p>
-      )}
-      <Button type="submit" variant="hero" disabled={submitting}>
-        {submitLabel}
-        <Arrow />
-      </Button>
-    </form>
+  const renderEmailField = (prefix: string) => (
+    <div className="auth-field">
+      <Label htmlFor={`auth-email-${prefix}`}>{t.email}</Label>
+      <Input
+        id={`auth-email-${prefix}`}
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        dir="ltr"
+        placeholder={t.emailPlaceholder}
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        required
+      />
+    </div>
   );
 
-  const switchTab = (next: AuthTab) => {
-    setTab(next);
+  const renderPasswordField = (prefix: string, passwordAutoComplete: string) => (
+    <div className="auth-field">
+      <Label htmlFor={`auth-password-${prefix}`}>
+        {mode === "update" ? t.newPassword : t.password}
+      </Label>
+      <Input
+        id={`auth-password-${prefix}`}
+        type="password"
+        autoComplete={passwordAutoComplete}
+        dir="ltr"
+        placeholder={t.newPasswordPlaceholder}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        required
+        minLength={6}
+      />
+      {prefix !== "signin" && <span className="auth-hint">{t.passwordHint}</span>}
+      {mode === "signin" && (
+        <button
+          type="button"
+          className="auth-link auth-forgot"
+          onClick={() => switchMode("forgot")}
+        >
+          {t.forgotPassword}
+        </button>
+      )}
+    </div>
+  );
+
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
     setErrorKey(null);
-    // Leaving the confirmation notice (or switching tabs) must return to the form.
-    setConfirmSent(false);
+    setNotice(null);
+    setPassword("");
+  };
+
+  const handleBackToSignIn = async () => {
+    if (notice === "updated") await signOut();
+    switchMode("signin");
+  };
+
+  const renderNotice = (kind: Exclude<Notice, null>) => {
+    const title =
+      kind === "confirm"
+        ? t.confirmNoticeTitle
+        : kind === "forgotSent"
+          ? t.forgotSentTitle
+          : t.updatePasswordTitle;
+    const text =
+      kind === "confirm"
+        ? t.confirmNoticeText
+        : kind === "forgotSent"
+          ? t.forgotSentText
+          : t.updateSuccess;
+    return (
+      <>
+        <span className="feature-icon">
+          <MailCheck />
+        </span>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{text}</DialogDescription>
+        <Button variant="hero" onClick={() => void handleBackToSignIn()}>
+          {t.backToSignIn}
+          <Arrow />
+        </Button>
+      </>
+    );
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="auth-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
-        {confirmSent ? (
-          <>
-            <span className="feature-icon">
-              <MailCheck />
-            </span>
-            <DialogTitle>{t.confirmNoticeTitle}</DialogTitle>
-            <DialogDescription>{t.confirmNoticeText}</DialogDescription>
-            <Button variant="hero" onClick={() => switchTab("signin")}>
-              {t.switchToSignIn}
-              <Arrow />
-            </Button>
-          </>
+        {notice ? (
+          renderNotice(notice)
         ) : !configured ? (
           <>
             <span className="feature-icon">
@@ -189,15 +255,42 @@ export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
             <DialogTitle>{t.signInTitle}</DialogTitle>
             <DialogDescription>{t.notConfigured}</DialogDescription>
           </>
+        ) : mode === "forgot" || mode === "update" ? (
+          <>
+            <DialogTitle>{mode === "forgot" ? t.forgotTitle : t.updatePasswordTitle}</DialogTitle>
+            <DialogDescription>
+              {mode === "forgot" ? t.forgotDescription : t.updatePasswordDescription}
+            </DialogDescription>
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              {mode === "forgot" && renderEmailField("forgot")}
+              {mode === "update" && renderPasswordField("update", "new-password")}
+              {errorKey && (
+                <p className="auth-error" role="alert">
+                  {authErrorMessage(errorKey, t)}
+                </p>
+              )}
+              <Button type="submit" variant="hero" disabled={submitting}>
+                {mode === "forgot" ? t.forgotSubmit : t.updateSubmit}
+                <Arrow />
+              </Button>
+              <button
+                type="button"
+                className="auth-link auth-switch"
+                onClick={() => switchMode("signin")}
+              >
+                {t.backToSignIn}
+              </button>
+            </form>
+          </>
         ) : (
           <>
-            <DialogTitle>{tab === "signin" ? t.signInTitle : t.signUpTitle}</DialogTitle>
+            <DialogTitle>{mode === "signin" ? t.signInTitle : t.signUpTitle}</DialogTitle>
             <DialogDescription>
-              {tab === "signin" ? t.signInDescription : t.signUpDescription}
+              {mode === "signin" ? t.signInDescription : t.signUpDescription}
             </DialogDescription>
             <Tabs
-              value={tab}
-              onValueChange={(value) => switchTab(value as AuthTab)}
+              value={mode}
+              onValueChange={(value) => switchMode(value as AuthTab)}
               className="auth-tabs"
             >
               <TabsList>
@@ -205,10 +298,34 @@ export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
                 <TabsTrigger value="signup">{t.signUpTitle}</TabsTrigger>
               </TabsList>
               <TabsContent value="signin">
-                {renderForm("signin", t.submitSignIn, "current-password")}
+                <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                  {renderEmailField("signin")}
+                  {renderPasswordField("signin", "current-password")}
+                  {errorKey && (
+                    <p className="auth-error" role="alert">
+                      {authErrorMessage(errorKey, t)}
+                    </p>
+                  )}
+                  <Button type="submit" variant="hero" disabled={submitting}>
+                    {t.submitSignIn}
+                    <Arrow />
+                  </Button>
+                </form>
               </TabsContent>
               <TabsContent value="signup">
-                {renderForm("signup", t.submitSignUp, "new-password")}
+                <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                  {renderEmailField("signup")}
+                  {renderPasswordField("signup", "new-password")}
+                  {errorKey && (
+                    <p className="auth-error" role="alert">
+                      {authErrorMessage(errorKey, t)}
+                    </p>
+                  )}
+                  <Button type="submit" variant="hero" disabled={submitting}>
+                    {t.submitSignUp}
+                    <Arrow />
+                  </Button>
+                </form>
               </TabsContent>
             </Tabs>
             <div className="auth-divider" aria-hidden="true">
@@ -219,13 +336,13 @@ export function AuthDialog({ open, onOpenChange, language }: AuthDialogProps) {
               {t.google}
             </Button>
             <p className="auth-switch">
-              {tab === "signin" ? t.noAccount : t.haveAccount}{" "}
+              {mode === "signin" ? t.noAccount : t.haveAccount}{" "}
               <button
                 type="button"
                 className="auth-link"
-                onClick={() => switchTab(tab === "signin" ? "signup" : "signin")}
+                onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
               >
-                {tab === "signin" ? t.switchToSignUp : t.switchToSignIn}
+                {mode === "signin" ? t.switchToSignUp : t.switchToSignIn}
               </button>
             </p>
           </>

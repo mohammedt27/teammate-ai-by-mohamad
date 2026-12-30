@@ -1,12 +1,7 @@
 import { Suspense, useState } from "react";
 import { Maximize, Minimize, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/lazy-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/lazy-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFullscreen } from "./fullscreen-provider";
 import { Magnetic } from "./magnetic";
@@ -78,11 +73,7 @@ export function FullscreenToggle({ language }: { language: "ar" | "en" }) {
               </TooltipTrigger>
             </ReactiveGlass>
           </Magnetic>
-          <TooltipContent
-            side="bottom"
-            className="fullscreen-tooltip"
-            dir={ar ? "rtl" : "ltr"}
-          >
+          <TooltipContent side="bottom" className="fullscreen-tooltip" dir={ar ? "rtl" : "ltr"}>
             <span>{label}</span>
             {shortcutHint && <span className="fullscreen-tooltip-hint">{shortcutHint}</span>}
           </TooltipContent>

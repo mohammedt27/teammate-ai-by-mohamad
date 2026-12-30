@@ -66,7 +66,8 @@
   --brand-shadow: 0 14px 44px oklch(0.5 0.2 290 / 0.18);
   --panel-gradient: linear-gradient(125deg, oklch(0.27 0.075 290 / 0.5), var(--card) 60%);
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
-  --glow-primary: 0 12px 34px oklch(0.606 0.219 292.7 / 0.3), 0 0 0 1px oklch(0.606 0.219 292.7 / 0.34);
+  --glow-primary:
+    0 12px 34px oklch(0.606 0.219 292.7 / 0.3), 0 0 0 1px oklch(0.606 0.219 292.7 / 0.34);
   --glow-subtle: 0 14px 36px oklch(0.06 0.03 264 / 0.36), 0 0 24px oklch(0.606 0.219 292.7 / 0.13);
   --glow-cyan: 0 14px 34px oklch(0.06 0.03 264 / 0.36), 0 0 24px oklch(0.75 0.14 212 / 0.15);
 }
@@ -2485,6 +2486,13 @@ html.is-scrolling .site-header {
 .auth-link:hover {
   color: var(--foreground);
 }
+.auth-forgot {
+  align-self: flex-start;
+  font-size: 12px;
+}
+button.auth-switch {
+  width: 100%;
+}
 
 /* ---------- Header session chip ---------- */
 .user-chip {
@@ -3297,7 +3305,6 @@ html.is-scrolling .site-header {
   }
 }
 
-
 /* ==========================================================================
    INNOVATION RADAR — Holographic Intelligence & Discovery Experience
    ========================================================================== */
@@ -3308,7 +3315,12 @@ html.is-scrolling .site-header {
   background:
     radial-gradient(62% 48% at 50% 18%, oklch(0.45 0.16 220 / 0.16), transparent 70%),
     radial-gradient(45% 40% at 82% 72%, oklch(0.42 0.15 270 / 0.14), transparent 72%),
-    linear-gradient(180deg, oklch(0.125 0.032 262) 0%, oklch(0.1 0.03 256) 52%, oklch(0.135 0.034 264) 100%);
+    linear-gradient(
+      180deg,
+      oklch(0.125 0.032 262) 0%,
+      oklch(0.1 0.03 256) 52%,
+      oklch(0.135 0.034 264) 100%
+    );
   border-top: 1px solid oklch(0.75 0.14 212 / 0.16);
   border-bottom: 1px solid oklch(0.75 0.14 212 / 0.16);
 }
@@ -3601,8 +3613,17 @@ html.is-scrolling .site-header {
   height: 100%;
   border-radius: 50%;
   background:
-    radial-gradient(circle at var(--radar-gx) var(--radar-gy), oklch(0.79 0.15 205 / 0.12), transparent 52%),
-    radial-gradient(circle at 50% 50%, oklch(0.155 0.045 250 / 0.96) 0%, oklch(0.105 0.032 258 / 0.98) 68%, oklch(0.085 0.025 262) 100%);
+    radial-gradient(
+      circle at var(--radar-gx) var(--radar-gy),
+      oklch(0.79 0.15 205 / 0.12),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      oklch(0.155 0.045 250 / 0.96) 0%,
+      oklch(0.105 0.032 258 / 0.98) 68%,
+      oklch(0.085 0.025 262) 100%
+    );
   border: 1px solid oklch(0.79 0.15 205 / 0.28);
   box-shadow:
     0 0 0 1px oklch(0.62 0.21 259 / 0.14),
@@ -3762,7 +3783,9 @@ html.is-scrolling .site-header {
   box-shadow:
     0 0 0 3px color-mix(in oklab, var(--sig-color) 28%, transparent),
     0 0 16px var(--sig-color);
-  transition: transform 0.22s var(--ease-premium), box-shadow 0.22s var(--ease-premium);
+  transition:
+    transform 0.22s var(--ease-premium),
+    box-shadow 0.22s var(--ease-premium);
 }
 
 .radar-node-pulse {
@@ -3803,7 +3826,9 @@ html.is-scrolling .site-header {
   border: 1.5px dashed var(--sig-color);
   opacity: 0;
   transform: scale(0.75);
-  transition: opacity 0.22s var(--ease-premium), transform 0.22s var(--ease-premium);
+  transition:
+    opacity 0.22s var(--ease-premium),
+    transform 0.22s var(--ease-premium);
 }
 
 .radar-node:hover .radar-node-core,
@@ -3914,12 +3939,9 @@ html.is-scrolling .site-header {
   gap: 16px;
   padding: 24px;
   border-radius: 20px;
-  background: linear-gradient(
-    150deg,
-    oklch(0.18 0.045 256 / 0.82),
-    oklch(0.13 0.034 262 / 0.92)
-  );
-  border: 1px solid color-mix(in oklab, var(--sig-color, var(--radar-cyan)) 35%, oklch(0.38 0.05 265 / 0.5));
+  background: linear-gradient(150deg, oklch(0.18 0.045 256 / 0.82), oklch(0.13 0.034 262 / 0.92));
+  border: 1px solid
+    color-mix(in oklab, var(--sig-color, var(--radar-cyan)) 35%, oklch(0.38 0.05 265 / 0.5));
   box-shadow:
     0 24px 60px oklch(0.04 0.02 260 / 0.55),
     inset 0 1px 0 oklch(0.9 0.06 215 / 0.1);
@@ -3973,7 +3995,9 @@ html.is-scrolling .site-header {
   color: var(--muted-foreground);
   display: grid;
   place-items: center;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .radar-detail-close:hover {
@@ -4415,7 +4439,9 @@ body {
   background: color-mix(in oklab, var(--card) 75%, transparent);
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   backdrop-filter: blur(12px);
-  transition: color 180ms ease, border-color 180ms ease;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
 .awakening-skip:hover {
@@ -4595,7 +4621,9 @@ body {
     color-mix(in oklab, var(--ambient-hue) 11%, transparent),
     transparent 68%
   );
-  transition: background 600ms ease, opacity 600ms ease;
+  transition:
+    background 600ms ease,
+    opacity 600ms ease;
 }
 
 :root[data-ambient-section="innovation-radar"] .living-ambient-light,

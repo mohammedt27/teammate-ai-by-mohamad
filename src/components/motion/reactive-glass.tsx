@@ -31,28 +31,31 @@ export function ReactiveGlass({
     }
   };
 
-  const { onPointerMove, onPointerLeave } = useRafPointerMove(({ clientX, clientY, pointerType }) => {
-    if (pointerType !== "mouse" || prefersReducedMotion()) return;
-    const node = ref.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const relX = (clientX - rect.left) / rect.width;
-    const relY = (clientY - rect.top) / rect.height;
-    node.style.setProperty("--glass-x", `${Math.round(relX * 100)}%`);
-    node.style.setProperty("--glass-y", `${Math.round(relY * 100)}%`);
-    node.setAttribute("data-glass-active", "true");
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(
+    ({ clientX, clientY, pointerType }) => {
+      if (pointerType !== "mouse" || prefersReducedMotion()) return;
+      const node = ref.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      node.style.setProperty("--glass-x", `${Math.round(relX * 100)}%`);
+      node.style.setProperty("--glass-y", `${Math.round(relY * 100)}%`);
+      node.setAttribute("data-glass-active", "true");
 
-    if (tilt) {
-      const { rotateX, rotateY } = computeTiltAngles({
-        relativeX: relX,
-        relativeY: relY,
-        maxDeg,
-      });
-      node.style.setProperty("--glass-rx", `${rotateX}deg`);
-      node.style.setProperty("--glass-ry", `${rotateY}deg`);
-    }
-  }, handleReset);
+      if (tilt) {
+        const { rotateX, rotateY } = computeTiltAngles({
+          relativeX: relX,
+          relativeY: relY,
+          maxDeg,
+        });
+        node.style.setProperty("--glass-rx", `${rotateX}deg`);
+        node.style.setProperty("--glass-ry", `${rotateY}deg`);
+      }
+    },
+    handleReset,
+  );
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion()) return;

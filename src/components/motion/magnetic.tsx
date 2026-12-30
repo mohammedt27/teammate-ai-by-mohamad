@@ -32,25 +32,28 @@ export function Magnetic({
     inner.removeAttribute("data-magnetic-active");
   };
 
-  const { onPointerMove, onPointerLeave } = useRafPointerMove(({ clientX, clientY, pointerType }) => {
-    if (pointerType !== "mouse" || prefersReducedMotion() || isCompactViewport()) return;
-    const outer = outerRef.current;
-    const inner = innerRef.current;
-    if (!outer || !inner) return;
-    const rect = outer.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const relX = (clientX - rect.left) / rect.width;
-    const relY = (clientY - rect.top) / rect.height;
-    const { x, y } = computeMagneticOffset({
-      relativeX: relX,
-      relativeY: relY,
-      strength,
-      reducedMotion: false,
-    });
-    inner.style.setProperty("--mag-x", `${x}px`);
-    inner.style.setProperty("--mag-y", `${y}px`);
-    inner.setAttribute("data-magnetic-active", "true");
-  }, handlePointerLeave);
+  const { onPointerMove, onPointerLeave } = useRafPointerMove(
+    ({ clientX, clientY, pointerType }) => {
+      if (pointerType !== "mouse" || prefersReducedMotion() || isCompactViewport()) return;
+      const outer = outerRef.current;
+      const inner = innerRef.current;
+      if (!outer || !inner) return;
+      const rect = outer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      const { x, y } = computeMagneticOffset({
+        relativeX: relX,
+        relativeY: relY,
+        strength,
+        reducedMotion: false,
+      });
+      inner.style.setProperty("--mag-x", `${x}px`);
+      inner.style.setProperty("--mag-y", `${y}px`);
+      inner.setAttribute("data-magnetic-active", "true");
+    },
+    handlePointerLeave,
+  );
 
   return (
     <div

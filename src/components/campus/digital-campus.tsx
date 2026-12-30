@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/language/language-provider";
 import { Link } from "@tanstack/react-router";
 import {
   TransformWrapper,
@@ -26,8 +27,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FullscreenToggle, LivingAtmosphere } from "@/components/motion";
-import planAsset from "@/assets/kirkuk-second-floor.webp.asset.json";
-import originalAsset from "@/assets/kirkuk-original-plan.jpg.asset.json";
+// Bundled locally in public/campus/ so the campus page has no external asset host dependency.
+const PLAN_IMAGE = "/campus/kirkuk-second-floor.webp";
+const ORIGINAL_PLAN_IMAGE = "/campus/kirkuk-original-plan.jpg";
 import {
   campusRooms,
   findCampusRooms,
@@ -38,7 +40,7 @@ import {
 import "@/campus.css";
 
 export function DigitalCampus() {
-  const [language, setLanguage] = useState<"ar" | "en">("ar");
+  const { language, toggleLanguage } = useLanguage();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<CampusRoom | null>(null);
   const [hovered, setHovered] = useState<CampusRoom | null>(null);
@@ -52,10 +54,6 @@ export function DigitalCampus() {
   const rooms = findCampusRooms(query);
   const motionTime = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = ar ? "rtl" : "ltr";
-  }, [language, ar]);
   useEffect(() => {
     const onFullscreen = () => setFullscreen(document.fullscreenElement === explorerRef.current);
     document.addEventListener("fullscreenchange", onFullscreen);
@@ -123,7 +121,7 @@ export function DigitalCampus() {
           <Button
             variant="quiet"
             size="sm"
-            onClick={() => setLanguage(ar ? "en" : "ar")}
+            onClick={toggleLanguage}
             aria-label={ar ? "Switch to English" : "التبديل إلى العربية"}
           >
             <Globe2 />
@@ -203,7 +201,7 @@ export function DigitalCampus() {
                   <div className="campus-plan-plane">
                     <img
                       className="campus-plan-image"
-                      src={planAsset.url}
+                      src={PLAN_IMAGE}
                       alt={
                         ar
                           ? "مخطط الطابق الثاني الأصلي للكلية التقنية الهندسية في كركوك"
@@ -493,7 +491,7 @@ export function DigitalCampus() {
             </span>
           </div>
           <Button asChild variant="quiet" size="sm">
-            <a href={originalAsset.url} target="_blank" rel="noreferrer">
+            <a href={ORIGINAL_PLAN_IMAGE} target="_blank" rel="noreferrer">
               <ExternalLink />
               {ar ? "عرض المصدر" : "View source"}
             </a>

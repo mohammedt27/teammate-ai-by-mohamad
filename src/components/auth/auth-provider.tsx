@@ -28,9 +28,13 @@ interface AuthContextValue {
   configured: boolean;
   status: AuthStatus;
   user: User | null;
+  /** True while the visitor is in a Supabase password-recovery flow. */
+  recoveryMode: boolean;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
   signUp: (email: string, password: string) => Promise<AuthActionResult>;
   signInWithGoogle: () => Promise<AuthActionResult>;
+  resetPassword: (email: string) => Promise<AuthActionResult>;
+  updatePassword: (password: string) => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
 }
 
@@ -42,9 +46,12 @@ const defaultContext: AuthContextValue = {
   configured: false,
   status: "unauthenticated",
   user: null,
+  recoveryMode: false,
   signIn: async () => notConfiguredResult,
   signUp: async () => notConfiguredResult,
   signInWithGoogle: async () => notConfiguredResult,
+  resetPassword: async () => notConfiguredResult,
+  updatePassword: async () => notConfiguredResult,
   signOut: async () => {},
 };
 
@@ -67,6 +74,7 @@ function errorCodeOf(err: unknown): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<User | null>(null);
+  const [recoveryMode, setRecoveryMode] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,24 +88,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Subscribe before reading the session so a PASSWORD_RECOVERY event from
+      // the redirect URL cannot fire between getSession() and subscription.
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        // Supabase warns against calling React state setters synchronously from
+        // this callback (the auth lock can deadlock); defer to a microtask.
+        queueMicrotask(() => {
+          if (cancelled) return;
+          setUser(session?.user ?? null);
+          setStatus(session ? "authenticated" : "unauthenticated");
+          if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
+          else if (event === "SIGNED_OUT" || event === "USER_UPDATED") setRecoveryMode(false);
+        });
+      });
+      subscription = data.subscription;
+
       supabase.auth
         .getSession()
-        .then(({ data }) => {
+        .then(({ data: sessionData }) => {
           if (cancelled) return;
-          const session = data.session;
+          const session = sessionData.session;
           setUser(session?.user ?? null);
           setStatus(session ? "authenticated" : "unauthenticated");
         })
         .catch(() => {
           if (!cancelled) setStatus("unauthenticated");
         });
-
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        setUser(session?.user ?? null);
-        setStatus(session ? "authenticated" : "unauthenticated");
-      });
-      subscription = data.subscription;
-      if (cancelled) data.subscription.unsubscribe();
     })();
 
     return () => {
@@ -132,15 +148,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { code: error ? errorCodeOf(error) : null };
   }, []);
 
+  const resetPassword = useCallback(async (email: string): Promise<AuthActionResult> => {
+    const supabase = await getSupabase();
+    if (!supabase) return notConfiguredResult;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+    return { code: error ? errorCodeOf(error) : null };
+  }, []);
+
+  const updatePassword = useCallback(async (password: string): Promise<AuthActionResult> => {
+    const supabase = await getSupabase();
+    if (!supabase) return notConfiguredResult;
+    const { error } = await supabase.auth.updateUser({ password });
+    return { code: error ? errorCodeOf(error) : null };
+  }, []);
+
   const signOut = useCallback(async () => {
     const supabase = await getSupabase();
     if (!supabase) return;
+    setRecoveryMode(false);
     await supabase.auth.signOut();
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ configured: supabaseConfigured, status, user, signIn, signUp, signInWithGoogle, signOut }),
-    [status, user, signIn, signUp, signInWithGoogle, signOut],
+    () => ({
+      configured: supabaseConfigured,
+      status,
+      user,
+      recoveryMode,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      resetPassword,
+      updatePassword,
+      signOut,
+    }),
+    [
+      status,
+      user,
+      recoveryMode,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      resetPassword,
+      updatePassword,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

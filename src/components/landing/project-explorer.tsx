@@ -1,12 +1,7 @@
 import { Suspense, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, BrainCircuit, FlaskConical, Leaf, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/lazy-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/lazy-dialog";
 import { TiltCard } from "@/components/motion";
 import { copy, filterProjects, type Language, type Project, type ProjectFilter } from "./content";
 import { Reveal } from "./motion";

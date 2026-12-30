@@ -12,3 +12,6 @@
 - [x] Add the source-faithful Digital Campus second-floor page and verify all 26 locations, search, navigation, bilingual layouts, and existing features.
 - [x] Add cinematic hero typography and the three-part Living Typography sequence; verify bilingual layouts, responsiveness, reduced motion, and existing interactions.
 - [x] Add The Living Interface motion architecture (01–08) and Immersive Fullscreen Mode (09) with standalone PWA manifest support; verify desktop/mobile, RTL/LTR, cross-page persistence, and reduced motion.
+- [x] Add Supabase Auth (email/password, Google sign-in, email confirmation) and fix animation/scroll jank.
+- [x] Persist the Arabic/English preference across routes and reloads (`localStorage`, cookie, `?lang=` override), localize 404/error screens, and add canonical/hreflang/OG/sitemap metadata.
+- [x] Bundle campus drawings locally, add password recovery, auth tests, and a CI typecheck/lint/test/build pipeline.

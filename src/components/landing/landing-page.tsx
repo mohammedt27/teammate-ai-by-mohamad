@@ -42,7 +42,8 @@ import {
   ReactiveGlass,
   useScrollProgress,
 } from "@/components/motion";
-import { copy, defaultLanguage, type Language } from "./content";
+import { copy, type Language } from "./content";
+import { useLanguage } from "@/components/language/language-provider";
 import { AboutSection } from "./about-section";
 import { NetworkVisualization } from "./network-visual";
 import { ProductPreview } from "./product-preview";
@@ -134,7 +135,7 @@ function FeatureCard({
 }
 
 export function LandingPage() {
-  const [language, setLanguage] = useState<Language>(defaultLanguage);
+  const { language, toggleLanguage } = useLanguage();
   const [menu, setMenu] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState("home");
   const [dialog, setDialog] = useState<"auth" | "preview" | "contact" | null>(null);
@@ -148,11 +149,6 @@ export function LandingPage() {
   const t = copy[language];
   const tAuth = authCopy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  }, [language]);
 
   // Warm the Radix dialog chunk after the landing page settles so preview
   // dialogs open instantly without blocking first render or hydration.
@@ -181,7 +177,6 @@ export function LandingPage() {
     return () => observer.disconnect();
   }, []);
 
-  const toggleLanguage = () => setLanguage((value) => (value === "ar" ? "en" : "ar"));
   const discover = () => {
     setDialogOpen(false);
     setMenu(false);
@@ -256,11 +251,7 @@ export function LandingPage() {
               </>
             ) : (
               <>
-                <Button
-                  variant="ghost"
-                  className="login-button"
-                  onClick={() => openDialog("auth")}
-                >
+                <Button variant="ghost" className="login-button" onClick={() => openDialog("auth")}>
                   {t.login}
                 </Button>
                 <Magnetic strength={5} className="signup-button">

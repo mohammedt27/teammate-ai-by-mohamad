@@ -323,11 +323,7 @@ export function RadarCanvas({
 
           {/* Rotating sweep beam — rotation driven via style.transform for
               compositor-friendly updates; see .radar-sweep in styles.css */}
-          <g
-            ref={sweepGroupRef}
-            className="radar-sweep"
-            style={{ transform: `rotate(24deg)` }}
-          >
+          <g ref={sweepGroupRef} className="radar-sweep" style={{ transform: `rotate(24deg)` }}>
             <path d={SWEEP_PATH} fill="url(#radar-sweep-grad)" />
             <line
               x1={CENTER}
@@ -374,7 +370,9 @@ export function RadarCanvas({
                 } ${isSelected ? "is-selected" : ""}`}
                 onClick={() => onSelect(signal)}
                 onMouseEnter={() => setHoveredId(signal.id)}
-                onMouseLeave={() => setHoveredId((current) => (current === signal.id ? null : current))}
+                onMouseLeave={() =>
+                  setHoveredId((current) => (current === signal.id ? null : current))
+                }
                 onFocus={() => setHoveredId(signal.id)}
                 onBlur={() => setHoveredId((current) => (current === signal.id ? null : current))}
               >
