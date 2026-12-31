@@ -433,82 +433,101 @@ function ProjectList({
   onDelete: (projectId: string) => void;
 }) {
   const t = workspaceCopy[language].projects;
+  const applicationStatuses = workspaceCopy[language].applications.statuses;
   if (items.length === 0) return <p className="ws-muted">{t.empty}</p>;
 
   return (
     <div className="ws-cards">
       {items.map(
-        ({ project, ownerName, memberCount, isMember, hasApplied, canReview, applications }) => (
-          <article key={project.id} className="ws-card ws-project-card">
-            <div className="ws-project-head">
-              <div>
-                <h3>{project.title}</h3>
-                <p className="ws-muted">
-                  {t.categories[project.category]} · {t.statuses[project.status]}
-                </p>
-              </div>
-              <span className="ws-chip">
-                <Users size={12} /> {memberCount}/{project.max_members}
-              </span>
-            </div>
-            <p>{project.summary}</p>
-            <div className="ws-tag-group">
-              <span className="ws-muted">{t.skillsRequired}:</span>
-              {project.required_skills.map((skill) => (
-                <span key={skill} className="ws-chip ws-chip--accent">
-                  {skill}
+        ({ project, ownerName, memberCount, isMember, hasApplied, canReview, applications }) => {
+          const pendingCount = (applications ?? []).filter(
+            (app) => app.status === "pending",
+          ).length;
+          return (
+            <article key={project.id} className="ws-card ws-project-card">
+              <div className="ws-project-head">
+                <div>
+                  <h3>{project.title}</h3>
+                  <p className="ws-muted">
+                    {t.categories[project.category]} · {t.statuses[project.status]}
+                  </p>
+                </div>
+                <span className="ws-chip">
+                  <Users size={12} /> {memberCount}/{project.max_members}
                 </span>
-              ))}
-            </div>
-            <p className="ws-muted">
-              {t.owner}: {ownerName ?? "—"}
-            </p>
-            <div className="ws-actions">
-              {canReview ? (
-                <>
-                  <Button variant="quiet" size="sm" onClick={() => onToggleReview(project.id)}>
-                    {t.reviewApplications} ({applications?.length ?? 0})
-                  </Button>
-                  <Button variant="destructive" size="sm" onClick={() => onDelete(project.id)}>
-                    {t.delete}
-                  </Button>
-                </>
-              ) : isMember ? (
-                <span className="ws-chip ws-chip--accent">{t.member}</span>
-              ) : hasApplied ? (
-                <span className="ws-chip">{t.applied}</span>
-              ) : (
-                <Button variant="hero" size="sm" onClick={() => onApply(project)}>
-                  {t.apply}
-                </Button>
-              )}
-            </div>
-            {canReview && reviewProjectId === project.id && (
-              <div className="ws-review">
-                {(applications ?? []).length === 0 ? (
-                  <p className="ws-muted">{t.noApplications}</p>
+              </div>
+              <p>{project.summary}</p>
+              <div className="ws-tag-group">
+                <span className="ws-muted">{t.skillsRequired}:</span>
+                {project.required_skills.map((skill) => (
+                  <span key={skill} className="ws-chip ws-chip--accent">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+              <p className="ws-muted">
+                {t.owner}: {ownerName ?? "—"}
+              </p>
+              <div className="ws-actions">
+                {canReview ? (
+                  <>
+                    <Button variant="quiet" size="sm" onClick={() => onToggleReview(project.id)}>
+                      {t.reviewApplications} ({pendingCount})
+                    </Button>
+                    <Button variant="destructive" size="sm" onClick={() => onDelete(project.id)}>
+                      {t.delete}
+                    </Button>
+                  </>
+                ) : isMember ? (
+                  <span className="ws-chip ws-chip--accent">{t.member}</span>
+                ) : hasApplied ? (
+                  <span className="ws-chip">{t.applied}</span>
                 ) : (
-                  (applications ?? []).map((app) => (
-                    <div key={app.id} className="ws-list-row">
-                      <div>
-                        <strong>{app.applicant_name ?? app.applicant_id.slice(0, 8)}</strong>
-                        {app.message && <p className="ws-muted">{app.message}</p>}
-                      </div>
-                      <div className="ws-actions">
-                        <Button variant="hero" size="sm" onClick={() => onRespond(app.id, true)}>
-                          {t.accept}
-                        </Button>
-                        <Button variant="quiet" size="sm" onClick={() => onRespond(app.id, false)}>
-                          {t.reject}
-                        </Button>
-                      </div>
-                    </div>
-                  ))
+                  <Button variant="hero" size="sm" onClick={() => onApply(project)}>
+                    {t.apply}
+                  </Button>
                 )}
               </div>
-            )}
-          </article>
-        ),
+              {canReview && reviewProjectId === project.id && (
+                <div className="ws-review">
+                  {(applications ?? []).length === 0 ? (
+                    <p className="ws-muted">{t.noApplications}</p>
+                  ) : (
+                    (applications ?? []).map((app) => (
+                      <div key={app.id} className="ws-list-row">
+                        <div>
+                          <strong>{app.applicant_name ?? app.applicant_id.slice(0, 8)}</strong>
+                          {app.message && <p className="ws-muted">{app.message}</p>}
+                        </div>
+                        <div className="ws-actions">
+                          <span className="ws-chip">{applicationStatuses[app.status]}</span>
+                          {app.status === "pending" && (
+                            <>
+                              <Button
+                                variant="hero"
+                                size="sm"
+                                onClick={() => onRespond(app.id, true)}
+                              >
+                                {t.accept}
+                              </Button>
+                              <Button
+                                variant="quiet"
+                                size="sm"
+                                onClick={() => onRespond(app.id, false)}
+                              >
+                                {t.reject}
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        },
       )}
     </div>
   );

@@ -434,9 +434,23 @@ export class SupabaseProductRepository implements ProductRepository {
     );
     if (!matches.ok) return matches;
 
+    // Attach received applications to owned projects so the review count and
+    // inline review list stay in sync with the applications tab.
+    const receivedByProject = new Map<string, ApplicationWithNames[]>();
+    for (const application of applications.data.received) {
+      const list = receivedByProject.get(application.project_id) ?? [];
+      list.push(application);
+      receivedByProject.set(application.project_id, list);
+    }
+    const enrichedProjects = projects.data.map((item) =>
+      item.canReview
+        ? { ...item, applications: receivedByProject.get(item.project.id) ?? [] }
+        : item,
+    );
+
     return ok({
       profile: profile.data,
-      projects: projects.data,
+      projects: enrichedProjects,
       matches: matches.data,
       applications: applications.data,
     });

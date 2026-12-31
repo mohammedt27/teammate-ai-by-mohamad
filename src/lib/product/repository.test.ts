@@ -251,6 +251,21 @@ describe("SupabaseProductRepository", () => {
     }
   });
 
+  it("attaches received applications to owned projects in workspace data", async () => {
+    const store = baseStore();
+    const applicantRepo = new SupabaseProductRepository(createClient(store, "applicant"));
+    const applied = await applicantRepo.applyToProject("proj-1", "applicant", "I can design");
+    expect(applied.ok).toBe(true);
+
+    const ownerRepo = new SupabaseProductRepository(createClient(store, "owner"));
+    const workspace = await ownerRepo.getWorkspaceData("owner");
+    expect(workspace.ok).toBe(true);
+    if (!workspace.ok) return;
+    expect(workspace.data.applications.received).toHaveLength(1);
+    expect(workspace.data.projects[0]?.applications).toHaveLength(1);
+    expect(workspace.data.projects[0]?.applications?.[0]?.applicant_name).toBe("Applicant");
+  });
+
   it("normalizes duplicate application and full-project errors", async () => {
     const store = baseStore();
     const duplicate = new SupabaseProductRepository(
