@@ -1,16 +1,21 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /workspace
 
 User-agent: Bingbot
 Allow: /
+Disallow: /workspace
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /workspace
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /workspace
 
 User-agent: *
 Allow: /
+Disallow: /workspace
 
 Sitemap: https://teammate-ai-by-mohamad.lovable.app/sitemap.xml

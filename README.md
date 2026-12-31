@@ -20,12 +20,13 @@ Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.
 - Demonstration dashboard with selectable teammate profiles, matching scores, and team composition.
 - Interactive Innovation Radar and a source-faithful Digital Campus second-floor explorer (26 locations on locally bundled architectural drawings).
 - Scroll-triggered motion and reduced-motion support.
-- Real account creation, log-in, Google sign-in, and password recovery via Supabase Auth; honest preview dialogs for actions whose backend is not connected yet (e.g. team actions).
+- Real account creation, log-in, Google sign-in, and password recovery via Supabase Auth; honest preview dialogs for landing actions whose backend is not connected yet (e.g. team actions).
+- Authenticated `/workspace` (noindex) backed by Supabase: bilingual profile onboarding, real project/team creation and applications, deterministic skills-based teammate matching, and application review.
 - Bilingual 404/error screens, canonical + `hreflang` metadata, Open Graph cover, and sitemap.
 
-## Authentication setup
+## Supabase setup (Auth + product data)
 
-Account actions go through Supabase Auth (`src/lib/supabase.ts`, `src/components/auth/`). The app works without credentials and shows a "not configured" notice in the auth dialog until they are provided.
+Account and workspace actions go through Supabase (`src/lib/supabase.ts`, `src/components/auth/`, `src/lib/product/`). The landing experience works without credentials and shows a "not configured" notice in the auth dialog and workspace until they are provided.
 
 1. Create a Supabase project and copy `.env.local.example` to `.env.local` (git-ignored):
 
@@ -36,17 +37,19 @@ Account actions go through Supabase Auth (`src/lib/supabase.ts`, `src/components
    VITE_SITE_URL=https://your-domain.example
    ```
 
-2. In Supabase **Authentication → URL Configuration**, add your site origin to **Site URL** and **Redirect URLs** (e.g. `http://localhost:3000/**` and `https://your-domain.example/**`). This is required for email confirmation, password reset links, and Google OAuth redirects.
+2. Apply the product schema with `supabase db push` (using `SUPABASE_DB_URL`) or paste `supabase/migrations/20261231000000_product_schema.sql` into the Supabase SQL Editor. It creates `profiles`, `projects`, `project_members`, and `project_applications`, the `auth.users` → `profiles` trigger, owner/capacity triggers, indexes, and Row Level Security policies.
 
-3. To enable **Continue with Google**, configure the Google provider under **Authentication → Providers** and set the Supabase callback URL in Google Cloud Console.
+3. In Supabase **Authentication → URL Configuration**, add your site origin to **Site URL** and **Redirect URLs** (e.g. `http://localhost:3000/**` and `https://your-domain.example/**`). This is required for email confirmation, password reset links, and Google OAuth redirects.
 
-4. For deployment (e.g. Vercel), add the same `VITE_*` variables under Project Settings → Environment Variables.
+4. To enable **Continue with Google**, configure the Google provider under **Authentication → Providers** and set the Supabase callback URL in Google Cloud Console.
 
-The anon key is public by design; protect any future user data with Supabase Row Level Security policies.
+5. For deployment (e.g. Vercel), add the same `VITE_*` variables under Project Settings → Environment Variables.
+
+The anon key is public by design; user data is protected by the Row Level Security policies in the migration. Never put a service-role key in `VITE_*` variables.
 
 ## Data status
 
-All projects, profiles, scores, and recommendations shown in the interface are demonstration data. No live AI analysis, project/team database, or official contact service is connected yet. Only authentication is backed by a live service when configured.
+The landing page's projects, teammate cards, and matching scores are typed demonstration data (`src/components/landing/content.ts`). The `/workspace` route uses only live Supabase data when configured; otherwise it displays an explicit setup notice and never renders demo records. Teammate matching in the workspace is a deterministic, explainable skill/interest scoring algorithm (`src/lib/product/matching.ts`) — no external AI analysis is claimed. There is no official contact service connected yet.
 
 ## Development
 
@@ -57,8 +60,8 @@ bun install
 bun run dev
 bun run typecheck
 bun run lint
-bun test
+bun run test
 bun run build
 ```
 
-The landing experience is organized into reusable sections under `src/components/landing/`. Bilingual content and typed demonstration data live in `content.ts`; presentation tokens and motion styles live in `src/styles.css`. Campus drawings are bundled in `public/campus/`. The structure is ready for future service integration without simulating unavailable functionality.
+The landing experience is organized into reusable sections under `src/components/landing/`. Bilingual content and typed demonstration data live in `content.ts`; presentation tokens and motion styles live in `src/styles.css`. Campus drawings are bundled in `public/campus/`. The typed data layer (`src/lib/product/`) and SQL migration (`supabase/migrations/`) back the bilingual workspace under `src/components/workspace/`; Vitest covers scoring, validation, and repository behavior with an in-memory Supabase client stub.

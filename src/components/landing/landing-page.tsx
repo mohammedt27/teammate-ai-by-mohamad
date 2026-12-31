@@ -215,6 +215,9 @@ export function LandingPage() {
             <Link to="/digital-campus" onClick={() => setMenu(false)}>
               {language === "ar" ? "الحرم الرقمي" : "Digital Campus"}
             </Link>
+            <Link to="/workspace" onClick={() => setMenu(false)}>
+              {language === "ar" ? "مساحة العمل" : "Workspace"}
+            </Link>
           </nav>
           <div className="header-actions">
             <Button
@@ -438,6 +441,7 @@ export function LandingPage() {
                 <Link to="/digital-campus">
                   {language === "ar" ? "الحرم الرقمي" : "Digital Campus"}
                 </Link>
+                <Link to="/workspace">{language === "ar" ? "مساحة العمل" : "Workspace"}</Link>
               </nav>
             </div>
             <div className="footer-column">

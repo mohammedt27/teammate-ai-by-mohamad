@@ -1,0 +1,302 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { describe, expect, it } from "vitest";
+import { SupabaseProductRepository } from "./repository";
+import type { Profile } from "./types";
+
+type Row = Record<string, unknown>;
+type TableName = "profiles" | "projects" | "project_members" | "project_applications";
+
+interface Store {
+  profiles: Row[];
+  projects: Row[];
+  project_members: Row[];
+  project_applications: Row[];
+}
+
+interface Operation {
+  kind: string;
+  args: unknown[];
+}
+
+class QueryBuilder {
+  private ops: Operation[] = [];
+
+  constructor(
+    private readonly store: Store,
+    private readonly table: TableName,
+    private readonly onError?: (op: string) => Row | null | undefined,
+  ) {}
+
+  private chain(kind: string, ...args: unknown[]): this {
+    this.ops.push({ kind, args });
+    return this;
+  }
+
+  select(...args: unknown[]) {
+    return this.chain("select", ...args);
+  }
+  eq(column: string, value: unknown) {
+    return this.chain("eq", column, value);
+  }
+  in(column: string, values: unknown[]) {
+    return this.chain("in", column, values);
+  }
+  order(column: string, opts?: unknown) {
+    return this.chain("order", column, opts);
+  }
+  limit(count: number) {
+    return this.chain("limit", count);
+  }
+  insert(row: Row) {
+    return this.chain("insert", row);
+  }
+  upsert(row: Row, opts?: unknown) {
+    return this.chain("upsert", row, opts);
+  }
+  update(patch: Row) {
+    return this.chain("update", patch);
+  }
+  delete() {
+    return this.chain("delete");
+  }
+
+  private execute(): { data: Row[] | Row | null; error: { code: string; message: string } | null } {
+    const forced = this.onError?.(this.ops.map((o) => o.kind).join(","));
+    if (forced === null) return { data: null, error: { code: "42501", message: "denied" } };
+    if (forced && "code" in forced) {
+      return { data: null, error: forced as { code: string; message: string } };
+    }
+
+    let rows = [...this.store[this.table]];
+    const mutation = this.ops.find((o) =>
+      ["insert", "upsert", "update", "delete"].includes(o.kind),
+    );
+
+    if (mutation?.kind === "insert" || mutation?.kind === "upsert") {
+      const incoming = mutation.args[0] as Row;
+      const newRow: Row = {
+        id: incoming["id"] ?? `generated-${this.store[this.table].length + 1}`,
+        ...incoming,
+      };
+      const index = rows.findIndex((r) => r["id"] === newRow["id"]);
+      if (mutation.kind === "upsert" && index >= 0) rows[index] = { ...rows[index], ...newRow };
+      else rows.push(newRow);
+      this.store[this.table] = rows;
+      return { data: [newRow], error: null };
+    }
+
+    for (const op of this.ops) {
+      if (op.kind === "eq") {
+        const [column, value] = op.args as [string, unknown];
+        rows = rows.filter((row) => row[column] === value);
+      } else if (op.kind === "in") {
+        const [column, values] = op.args as [string, unknown[]];
+        rows = rows.filter((row) => values.includes(row[column]));
+      }
+    }
+
+    if (mutation?.kind === "update") {
+      const patch = mutation.args[0] as Row;
+      const updated = rows.map((row) => ({ ...row, ...patch }));
+      for (const row of updated) {
+        const index = this.store[this.table].findIndex((r) => r["id"] === row["id"]);
+        if (index >= 0) this.store[this.table][index] = row;
+      }
+      return { data: updated, error: null };
+    }
+    if (mutation?.kind === "delete") {
+      this.store[this.table] = this.store[this.table].filter(
+        (row) => !rows.some((r) => r["id"] === row["id"]),
+      );
+      return { data: rows, error: null };
+    }
+
+    return { data: rows, error: null };
+  }
+
+  then<TResult1 = unknown>(
+    resolve: (value: {
+      data: Row[] | Row | null;
+      error: { code: string; message: string } | null;
+    }) => TResult1,
+  ) {
+    return Promise.resolve(this.execute()).then(resolve);
+  }
+
+  maybeSingle() {
+    const result = this.execute();
+    if (result.error || result.data === null) return Promise.resolve(result);
+    const data = Array.isArray(result.data) ? (result.data[0] ?? null) : result.data;
+    return Promise.resolve({ data, error: result.error });
+  }
+
+  single() {
+    return this.maybeSingle();
+  }
+}
+
+function createClient(
+  store: Store,
+  userId: string | null,
+  failNext?: (ops: string) => Row | null | undefined,
+): SupabaseClient {
+  return {
+    from: (table: TableName) => new QueryBuilder(store, table, failNext),
+    auth: {
+      getUser: async () =>
+        userId
+          ? { data: { user: { id: userId } }, error: null }
+          : { data: { user: null }, error: { message: "session missing" } },
+    },
+  } as unknown as SupabaseClient;
+}
+
+function makeProfile(id: string, overrides: Partial<Profile> = {}): Row {
+  return {
+    id,
+    display_name: `User ${id}`,
+    bio: "Bio",
+    university: "University",
+    major: "CS",
+    skills: ["React"],
+    interests: ["AI"],
+    language: "ar",
+    onboarding_completed: true,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+const baseStore = (): Store => ({
+  profiles: [
+    makeProfile("owner", { display_name: "Owner", skills: ["React", "Python"] }),
+    makeProfile("applicant", { display_name: "Applicant", skills: ["Figma", "React"] }),
+    makeProfile("other", { display_name: "Other", skills: ["Rust"], onboarding_completed: false }),
+  ],
+  projects: [
+    {
+      id: "proj-1",
+      owner_id: "owner",
+      title: "Mueen",
+      summary: "Learning assistant",
+      category: "ai",
+      required_skills: ["React", "Python"],
+      status: "recruiting",
+      max_members: 3,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    },
+  ],
+  project_members: [{ project_id: "proj-1", user_id: "owner", role: "owner" }],
+  project_applications: [],
+});
+
+describe("SupabaseProductRepository", () => {
+  it("saves normalized profile input and rejects invalid data", async () => {
+    const store = baseStore();
+    const repo = new SupabaseProductRepository(createClient(store, "owner"));
+
+    const invalid = await repo.saveProfile("owner", {
+      display_name: "A",
+      bio: "",
+      university: "",
+      major: "",
+      skills: [],
+      interests: [],
+      language: "ar",
+      onboarding_completed: true,
+    });
+    expect(invalid.ok).toBe(false);
+
+    const saved = await repo.saveProfile("owner", {
+      display_name: "  Owner  ",
+      bio: "Builder",
+      university: "Kirkuk",
+      major: "AI",
+      skills: [" React ", "react", "Python"],
+      interests: ["Education"],
+      language: "en",
+      onboarding_completed: true,
+    });
+    expect(saved.ok).toBe(true);
+    if (!saved.ok) return;
+    expect(saved.data.skills).toEqual(["React", "Python"]);
+    expect(saved.data.display_name).toBe("Owner");
+  });
+
+  it("builds project context with membership, applications and owner review rights", async () => {
+    const store = baseStore();
+    const repo = new SupabaseProductRepository(createClient(store, "applicant"));
+    const created = await repo.applyToProject("proj-1", "applicant", "I can design");
+    expect(created.ok).toBe(true);
+
+    const list = await repo.listProjects("ai");
+    expect(list.ok).toBe(true);
+    if (!list.ok) return;
+    expect(list.data).toHaveLength(1);
+    expect(list.data[0]?.memberCount).toBe(1);
+    expect(list.data[0]?.isMember).toBe(false);
+    expect(list.data[0]?.hasApplied).toBe(true);
+    expect(list.data[0]?.canReview).toBe(false);
+    expect(list.data[0]?.ownerName).toBe("Owner");
+
+    const ownerRepo = new SupabaseProductRepository(createClient(store, "owner"));
+    const detail = await ownerRepo.getProject("proj-1");
+    expect(detail.ok).toBe(true);
+    if (detail.ok && detail.data) {
+      expect(detail.data.canReview).toBe(true);
+      expect(detail.data.applications).toHaveLength(1);
+      expect(detail.data.applications?.[0]?.applicant_name).toBe("Applicant");
+    }
+  });
+
+  it("normalizes duplicate application and full-project errors", async () => {
+    const store = baseStore();
+    const duplicate = new SupabaseProductRepository(
+      createClient(store, "applicant", (ops) =>
+        ops.includes("insert") ? ({ code: "23505", message: "duplicate" } as Row) : undefined,
+      ),
+    );
+    const result = await duplicate.applyToProject("proj-1", "applicant", "");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.code).toBe("validation");
+
+    store.project_applications.push({
+      id: "app-1",
+      project_id: "proj-1",
+      applicant_id: "applicant",
+      message: "",
+      status: "pending",
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    });
+    const full = new SupabaseProductRepository(
+      createClient(store, "owner", (ops) =>
+        ops.includes("update") ? ({ code: "P0001", message: "Project is full" } as Row) : undefined,
+      ),
+    );
+    const response = await full.respondToApplication("app-1", "owner", true);
+    expect(response.ok).toBe(false);
+    if (!response.ok) expect(response.code).toBe("full");
+  });
+
+  it("recommends completed profiles excluding the requester and aggregates workspace data", async () => {
+    const store = baseStore();
+    const repo = new SupabaseProductRepository(createClient(store, "owner"));
+
+    const matches = await repo.recommendTeammates("owner");
+    expect(matches.ok).toBe(true);
+    if (!matches.ok) return;
+    expect(matches.data.map((m) => m.profile.id)).toEqual(["applicant"]);
+    expect(matches.data[0]?.matchedSkills).toContain("React");
+
+    const workspace = await repo.getWorkspaceData("owner");
+    expect(workspace.ok).toBe(true);
+    if (workspace.ok) {
+      expect(workspace.data.profile?.display_name).toBe("Owner");
+      expect(workspace.data.projects).toHaveLength(1);
+      expect(workspace.data.applications.sent).toHaveLength(0);
+    }
+  });
+});

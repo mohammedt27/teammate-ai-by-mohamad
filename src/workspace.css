@@ -1,0 +1,386 @@
+/* TEAMMATE AI — authenticated product workspace (RTL/LTR aware). */
+
+.ws-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      circle at 18% 0%,
+      color-mix(in oklch, var(--primary) 16%, transparent),
+      transparent 46%
+    ),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-brand);
+}
+
+.ws-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-block-end: 1px solid var(--border);
+  background: color-mix(in oklch, var(--background) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.ws-header-inner {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ws-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-brand {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.ws-brand-tag {
+  font-size: 11px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in oklch, var(--cyan) 45%, var(--border));
+  border-radius: 999px;
+  color: var(--cyan);
+}
+
+.ws-nav,
+.ws-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ws-nav a {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ws-nav a:hover {
+  color: var(--foreground);
+}
+
+.ws-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 36px 20px 64px;
+}
+
+.ws-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-block-end: 28px;
+}
+
+.ws-intro h1,
+.ws-state h1,
+.ws-section h2,
+.ws-card h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  line-height: 1.35;
+  margin-block: 6px;
+}
+
+.ws-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.ws-muted {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.ws-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  border-inline-start: 2px solid var(--cyan);
+  padding-inline-start: 12px;
+}
+
+.ws-state {
+  max-width: 620px;
+  margin: 48px auto;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ws-card {
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block-end: 22px;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 12px;
+}
+
+.ws-tab,
+.ws-filter {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--secondary) 70%, transparent);
+  color: var(--muted-foreground);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.ws-tab.is-active,
+.ws-filter.is-active {
+  background: color-mix(in oklch, var(--primary) 24%, var(--card));
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.ws-span-2 {
+  grid-column: span 2;
+}
+
+.ws-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.ws-stat {
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ws-stat-value {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.ws-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ws-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ws-filters,
+.ws-actions,
+.ws-tag-group,
+.ws-profile-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ws-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--secondary) 80%, transparent);
+  color: var(--muted-foreground);
+}
+
+.ws-chip--accent {
+  border-color: color-mix(in oklch, var(--cyan) 45%, var(--border));
+  color: var(--cyan);
+}
+
+.ws-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+
+.ws-list-row:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.ws-project-head,
+.ws-match-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-project-head h3,
+.ws-match-head h3,
+.ws-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ws-score {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.ws-score small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.ws-reason {
+  font-size: 13px;
+  color: var(--cyan);
+  margin: 0;
+}
+
+.ws-review {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-block-start: 8px;
+}
+
+.ws-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.ws-select,
+.ws-field input,
+.ws-field textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--background) 80%, var(--card));
+  color: var(--foreground);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.ws-error {
+  color: oklch(0.78 0.16 25);
+  font-size: 13px;
+  margin: 0;
+}
+
+.ws-global-error {
+  padding: 10px 14px;
+  border: 1px solid oklch(0.65 0.21 25 / 0.5);
+  border-radius: 10px;
+  margin-block-end: 16px;
+}
+
+.ws-dialog {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-footer {
+  border-block-start: 1px solid var(--border);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .ws-span-2 {
+    grid-column: span 1;
+  }
+  .ws-nav {
+    display: none;
+  }
+  .ws-state {
+    margin: 24px auto;
+    padding: 24px;
+  }
+}

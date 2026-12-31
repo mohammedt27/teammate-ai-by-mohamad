@@ -15,3 +15,4 @@
 - [x] Add Supabase Auth (email/password, Google sign-in, email confirmation) and fix animation/scroll jank.
 - [x] Persist the Arabic/English preference across routes and reloads (`localStorage`, cookie, `?lang=` override), localize 404/error screens, and add canonical/hreflang/OG/sitemap metadata.
 - [x] Bundle campus drawings locally, add password recovery, auth tests, and a CI typecheck/lint/test/build pipeline.
+- [x] Add the Supabase product schema (profiles, projects, memberships, applications, triggers, RLS), typed repository and React Query hooks, deterministic skills-based matching engine, bilingual profile onboarding, project/application flows, and the live `/workspace` route.
