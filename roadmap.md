@@ -6,7 +6,7 @@
 - [x] Preserve the current experience while refining the premium visual identity and motion system.
 - [x] Add an interactive network visualization, project filters, and a clearly labelled product preview.
 - [x] Add the About/founder section, footer attribution, contact placeholder, and ownership metadata/docs.
-- [x] Expand the About Us experience with Vision, Mission, Co-Founders (Mohammed Tareq & Mumin) story, Intellectual Property & Ownership section, updated copyright footer, and Text Reveal motion.
+- [x] Expand the About Us experience with Vision, Mission, Co-Founders (Mohammed Tareq & Mumin Mohammed) story, Intellectual Property & Ownership section, updated copyright footer, and Text Reveal motion.
 - [x] Test interactions, content rules, RTL/LTR layouts, responsiveness, and reduced motion.
 - [x] Add interactive Innovation Radar section with holographic radar animation, 4 color-coded signal categories, live HUD/filters, detail inspector, synced discovery cards, and bilingual RTL/LTR responsive verification.
 - [x] Add the source-faithful Digital Campus second-floor page and verify all 26 locations, search, navigation, bilingual layouts, and existing features.

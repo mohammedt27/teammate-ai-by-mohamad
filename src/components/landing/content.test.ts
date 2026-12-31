@@ -43,19 +43,21 @@ describe("Landing page requirements", () => {
     for (const lang of ["ar", "en"] as const) {
       const t = copy[lang];
       expect(t.founderName).toContain("Mohammed Tareq");
-      expect(t.founderName).toContain("Mumin");
+      expect(t.founderName).toContain("Mumin Mohammed");
       expect(t.founderName).toContain("محمد طارق");
-      expect(t.founderName).toContain("مؤمن");
+      expect(t.founderName).toContain("مومن محمد");
       expect(t.founderText).toContain("Mohammed Tareq");
-      expect(t.founderText).toContain("Mumin");
-      expect(t.ipIntro).toContain("Mohammed Tareq & Mumin");
+      expect(t.founderText).toContain("Mumin Mohammed");
+      expect(t.ipIntro).toContain("Mohammed Tareq & Mumin Mohammed");
       expect(t.visionText.length).toBeGreaterThan(20);
       expect(t.missionText.length).toBeGreaterThan(20);
       expect(t.ipItems).toHaveLength(5);
       expect(t.ipRestriction.length).toBeGreaterThan(20);
       expect(t.ipThirdParty.length).toBeGreaterThan(20);
       expect(t.rightsEnglish).toBe("© 2026 TEAMMATE AI. All Rights Reserved.");
-      expect(t.founderCopyright).toBe("Created, Designed & Developed by Mohammed Tareq & Mumin.");
+      expect(t.founderCopyright).toBe(
+        "Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.",
+      );
     }
     expect(copy.en.tagline).toBe("Find Your People. Build Something Greater.");
     expect(copy.en.aboutPhilosophy).toBe(

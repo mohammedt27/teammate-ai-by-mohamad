@@ -500,7 +500,7 @@ export function DigitalCampus() {
       </main>
       <footer className="campus-footer" dir="ltr">
         © 2026 TEAMMATE AI. All Rights Reserved. Co-Founded, Created, Designed & Developed by
-        Mohammed Tareq & Mumin.
+        Mohammed Tareq & Mumin Mohammed.
       </footer>
     </div>
   );

@@ -74,7 +74,7 @@ export function AboutSection({ language }: { language: Language }) {
             <article className="founder-showcase">
               <div className="founder-identity">
                 <div className="founder-monogram" dir="ltr">
-                  MT+M
+                  MT+MM
                   <span />
                 </div>
                 <span className="eyebrow">{t.founderLabel}</span>

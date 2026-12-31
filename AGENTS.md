@@ -1,7 +1,7 @@
 ## Application architecture
 
 - Keep the landing experience in reusable frontend sections with bilingual copy and typed demonstration projects; this isolates future service integration without simulating authentication.
-- Co-founder attribution ("Mohammed Tareq & Mumin" / "محمد طارق ومؤمن", "Co-Founders" / "المؤسسان المشاركان") is a permanent branding requirement in the About section, footer, route metadata, and docs.
+- Co-founder attribution ("Mohammed Tareq & Mumin Mohammed" / "محمد طارق ومومن محمد", "Co-Founders" / "المؤسسان المشاركان") is a permanent branding requirement in the About section, footer, route metadata, and docs.
 - Language state (Arabic RTL default / English LTR) lives in `src/components/language/language-provider.tsx`, persisted to `localStorage` + cookie with `?lang=` override; read it via `useLanguage()` rather than local state.
 - Account actions (sign-up, log-in, password recovery, session) go through Supabase Auth (`src/lib/supabase.ts`, `src/components/auth/`); collect credentials only there. Keep explicit preview dialogs for actions whose backend is not connected yet (e.g. team actions).
 - Centralize scroll parallax, ambient motion, and interactive card motion in `src/components/motion/` using a single rAF scroll loop and CSS custom properties so animations stay GPU-composited, mobile-dampened, and reduced-motion safe without extra dependencies.

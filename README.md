@@ -4,13 +4,13 @@ TEAMMATE AI is an Arabic-first, bilingual landing experience for an independentl
 
 ## Co-founders and ownership
 
-**Mohammed Tareq (محمد طارق) & Mumin (مؤمن)** — Co-Founders and Original Creators of TEAMMATE AI.
+**Mohammed Tareq (محمد طارق) & Mumin Mohammed (مومن محمد)** — Co-Founders and Original Creators of TEAMMATE AI.
 
 The co-founder attribution is a permanent branding and authorship requirement. Both names appear in the About section, website footer, and route metadata and must remain present in future design improvements.
 
 © 2026 TEAMMATE AI. All Rights Reserved.
 
-Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin.
+Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.
 
 ## Experience
 

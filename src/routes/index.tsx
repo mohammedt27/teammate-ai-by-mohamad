@@ -13,12 +13,13 @@ export const Route = createFileRoute("/")({
       },
       {
         name: "author",
-        content: "Mohammed Tareq & Mumin — Co-Founders and Original Creators of TEAMMATE AI",
+        content:
+          "Mohammed Tareq & Mumin Mohammed — Co-Founders and Original Creators of TEAMMATE AI",
       },
       {
         name: "copyright",
         content:
-          "© 2026 TEAMMATE AI. All Rights Reserved. Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin.",
+          "© 2026 TEAMMATE AI. All Rights Reserved. Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.",
       },
       { property: "og:title", content: "TEAMMATE AI — لا تبنِ مشروعك وحدك" },
       {
