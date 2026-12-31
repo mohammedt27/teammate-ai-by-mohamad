@@ -2,7 +2,7 @@
 
 Thanks for helping improve TEAMMATE AI. Before you start, please note:
 
-- **Founder attribution is permanent.** Keep "Mohammed Tareq (محمد طارق)" as Founder, Original Creator, and Product Owner in the About section, footer, route metadata, and docs.
+- **Co-founder attribution is permanent.** Keep "Mohammed Tareq & Mumin (محمد طارق ومؤمن)" as Co-Founders and Original Creators in the About section, footer, route metadata, and docs.
 - **All rights reserved.** See [LICENSE.md](./LICENSE.md); contributions are reviewed and accepted at the founder's discretion.
 
 ## Local workflow

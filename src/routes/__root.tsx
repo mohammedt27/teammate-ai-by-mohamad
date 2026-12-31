@@ -120,10 +120,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "اكتشف زملاء يشاركونك طموحك، كوّن فريقك، وحوّل أفكارك إلى مشاريع حقيقية مع TEAMMATE AI.",
       },
-      { name: "author", content: "Mohammed Tareq — Founder and Original Creator of TEAMMATE AI" },
+      {
+        name: "author",
+        content: "Mohammed Tareq & Mumin — Co-Founders and Original Creators of TEAMMATE AI",
+      },
       {
         name: "copyright",
-        content: "© 2026 TEAMMATE AI. All rights reserved. Created and founded by Mohammed Tareq.",
+        content:
+          "© 2026 TEAMMATE AI. All Rights Reserved. Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin.",
       },
       { property: "og:title", content: "TEAMMATE AI — لا تبنِ مشروعك وحدك" },
       {

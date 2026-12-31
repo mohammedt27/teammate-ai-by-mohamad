@@ -135,17 +135,19 @@ export const copy = {
     missionTitle: "العثور على الزميل المناسب ببساطة",
     missionText:
       "تسهيل العثور على الزميل المناسب من خلال ربط الأشخاص بناءً على الاهتمامات المشتركة، والمهارات المتكاملة، والطموحات الموحّدة.",
-    founderLabel: "المؤسس والمنشئ",
-    founderName: "محمد طارق (Mohammed Tareq)",
-    founderRole: "المؤسس، المنشئ ومطوّر المشروع",
+    founderLabel: "المؤسسان المشاركان",
+    founderNamePrimary: "محمد طارق ومؤمن",
+    founderNameAlt: "Mohammed Tareq & Mumin",
+    founderName: "محمد طارق ومؤمن (Mohammed Tareq & Mumin)",
+    founderRole: "المؤسسان المشاركان ومنشئا المشروع",
     founderStoryLead:
       "بدأت TEAMMATE AI كفكرة تنطلق من رؤية تهدف إلى جعل التعاون أسهل ومساعدة الأشخاص على إيجاد الشركاء المناسبين لتحويل أفكارهم إلى واقع.",
     founderText:
-      "محمد طارق هو المنشئ والمؤسس وراء المشروع، والمسؤول عن الفكرة الأصلية، والهوية، والتوجه التصميمي، وتطوير المنصة.",
+      "محمد طارق ومؤمن (Mohammed Tareq & Mumin) هما المؤسسان المشاركان والمنشئان وراء المشروع، والمسؤولان عن الفكرة الأصلية، والهوية، والتوجه التصميمي، وتطوير المنصة.",
     ipLabel: "حقوق الملكية الفكرية",
     ipTitle: "ملكية الأعمال الأصلية وحدود التراخيص",
     ipIntro:
-      "تُنسب الأعمال الأصلية التالية لمشروع TEAMMATE AI إلى محمد طارق (Mohammed Tareq)، وذلك مع مراعاة التراخيص والمكوّنات المطبّقة الخاصة بالأطراف الثالثة:",
+      "تُنسب الأعمال الأصلية التالية لمشروع TEAMMATE AI إلى محمد طارق ومؤمن (Mohammed Tareq & Mumin)، وذلك مع مراعاة التراخيص والمكوّنات المطبّقة الخاصة بالأطراف الثالثة:",
     ipItems: [
       "الهوية الأصلية للمشروع والعلامة التجارية.",
       "الشعار الأصلي والهوية البصرية.",
@@ -164,7 +166,7 @@ export const copy = {
     footerAbout: "منصة للتعاون الذكي وتكوين فرق متكاملة حول الأفكار الطموحة.",
     rights: "© 2026 TEAMMATE AI. جميع الحقوق محفوظة.",
     rightsEnglish: "© 2026 TEAMMATE AI. All Rights Reserved.",
-    founderCopyright: "Created, Designed & Developed by Mohammed Tareq.",
+    founderCopyright: "Created, Designed & Developed by Mohammed Tareq & Mumin.",
     contact: "التواصل",
     contactPlaceholder: "قنوات التواصل ستتوفر عند الإطلاق",
     language: "اللغة",
@@ -329,17 +331,19 @@ export const copy = {
     missionTitle: "Making the right match simpler",
     missionText:
       "To make finding the right teammate easier by connecting people through shared interests, complementary skills, and common ambitions.",
-    founderLabel: "Founder & Creator",
-    founderName: "Mohammed Tareq (محمد طارق)",
-    founderRole: "Founder, Creator & Project Developer",
+    founderLabel: "Co-Founders",
+    founderNamePrimary: "Mohammed Tareq & Mumin",
+    founderNameAlt: "محمد طارق ومؤمن",
+    founderName: "Mohammed Tareq & Mumin (محمد طارق ومؤمن)",
+    founderRole: "Co-Founders & Original Creators",
     founderStoryLead:
       "TEAMMATE AI began as an idea driven by a vision of making collaboration easier and helping people find the right partners to bring their ideas to life.",
     founderText:
-      "Mohammed Tareq is the creator and founder behind the project, responsible for its original concept, identity, design direction, and development.",
+      "Mohammed Tareq and Mumin are the co-founders and original creators behind the project, responsible for its original concept, identity, design direction, and development.",
     ipLabel: "Intellectual Property & Ownership",
     ipTitle: "Original works attribution & license boundaries",
     ipIntro:
-      "The original works of TEAMMATE AI listed below are attributed to Mohammed Tareq, subject to applicable third-party licenses and components:",
+      "The original works of TEAMMATE AI listed below are attributed to Mohammed Tareq & Mumin, subject to applicable third-party licenses and components:",
     ipItems: [
       "Original project identity and branding.",
       "Original logo and visual identity.",
@@ -360,7 +364,7 @@ export const copy = {
       "A platform for intelligent collaboration and balanced teams built around ambitious ideas.",
     rights: "© 2026 TEAMMATE AI. All Rights Reserved.",
     rightsEnglish: "© 2026 TEAMMATE AI. All Rights Reserved.",
-    founderCopyright: "Created, Designed & Developed by Mohammed Tareq.",
+    founderCopyright: "Created, Designed & Developed by Mohammed Tareq & Mumin.",
     contact: "Contact",
     contactPlaceholder: "Official contact channels are coming at launch",
     language: "Language",

@@ -2103,7 +2103,7 @@ html.is-scrolling .site-header {
     color-mix(in oklch, var(--cyan) 16%, var(--accent))
   );
   color: var(--foreground);
-  font: 700 21px var(--font-brand);
+  font: 700 18px var(--font-brand);
 }
 .founder-monogram span {
   position: absolute;

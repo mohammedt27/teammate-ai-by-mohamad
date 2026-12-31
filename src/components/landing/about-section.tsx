@@ -74,20 +74,15 @@ export function AboutSection({ language }: { language: Language }) {
             <article className="founder-showcase">
               <div className="founder-identity">
                 <div className="founder-monogram" dir="ltr">
-                  MT
+                  MT+M
                   <span />
                 </div>
                 <span className="eyebrow">{t.founderLabel}</span>
                 <h3 className="founder-name">
-                  <WordReveal
-                    text={language === "ar" ? "محمد طارق" : "Mohammed Tareq"}
-                    as="span"
-                    baseDelay={100}
-                    stepMs={55}
-                  />{" "}
+                  <WordReveal text={t.founderNamePrimary} as="span" baseDelay={100} stepMs={55} />{" "}
                   <TextReveal variant="blur" delay={210} className="founder-name-alt-wrap">
                     <bdi className="founder-name-alt" dir={language === "ar" ? "ltr" : "rtl"}>
-                      ({language === "ar" ? "Mohammed Tareq" : "محمد طارق"})
+                      ({t.founderNameAlt})
                     </bdi>
                   </TextReveal>
                 </h3>
