@@ -1,18 +1,22 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Globe2, LogOut, Plus, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe2, LogOut, Plus, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { Language, ProjectFilter } from "@/components/landing/content";
 import { copy as landingCopy } from "@/components/landing/content";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useLanguage } from "@/components/language/language-provider";
 import {
   useDeleteProject,
+  useLeaveProject,
   useProductSession,
   useRespondToApplication,
+  useWithdrawApplication,
   useWorkspaceData,
 } from "@/lib/product/hooks";
 import type { ApplicationWithNames, ProjectRecord, ProjectWithContext } from "@/lib/product/types";
-import { ApplyDialog, CreateProjectDialog } from "./project-dialogs";
+import { ApplyDialog, CreateProjectDialog, EditProjectDialog } from "./project-dialogs";
 import { ProfileOnboarding } from "./profile-onboarding";
 import { workspaceCopy } from "./workspace-copy";
 import "../../workspace.css";
@@ -25,19 +29,29 @@ type Tab = "overview" | "projects" | "teammates" | "applications";
 
 export function WorkspacePage() {
   const { language, toggleLanguage } = useLanguage();
+  const { recoveryMode } = useAuth();
   const t = workspaceCopy[language];
   const session = useProductSession();
   const workspace = useWorkspaceData();
   const respond = useRespondToApplication();
   const removeProject = useDeleteProject();
+  const withdraw = useWithdrawApplication();
+  const leave = useLeaveProject();
 
   const [tab, setTab] = useState<Tab>("overview");
   const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [search, setSearch] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [profileEditOpen, setProfileEditOpen] = useState(false);
+  const [editProject, setEditProject] = useState<ProjectRecord | null>(null);
   const [applyProject, setApplyProject] = useState<ProjectRecord | null>(null);
   const [reviewProjectId, setReviewProjectId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (recoveryMode) setAuthOpen(true);
+  }, [recoveryMode]);
 
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
   const data = workspace.data?.ok ? workspace.data.data : null;
@@ -66,6 +80,24 @@ export function WorkspacePage() {
       onSuccess: (result) => {
         if (!result.ok) setActionError(errorText(result.code));
         else setReviewProjectId(null);
+      },
+    });
+  }
+
+  function onWithdraw(applicationId: string) {
+    setActionError(null);
+    withdraw.mutate(applicationId, {
+      onSuccess: (result) => {
+        if (!result.ok) setActionError(errorText(result.code));
+      },
+    });
+  }
+
+  function onLeave(projectId: string) {
+    setActionError(null);
+    leave.mutate(projectId, {
+      onSuccess: (result) => {
+        if (!result.ok) setActionError(errorText(result.code));
       },
     });
   }
@@ -167,6 +199,11 @@ export function WorkspacePage() {
                     {skill}
                   </span>
                 ))}
+              </div>
+              <div className="ws-actions">
+                <Button variant="quiet" size="sm" onClick={() => setProfileEditOpen(true)}>
+                  {t.overview.editProfile}
+                </Button>
               </div>
             </div>
 
@@ -283,15 +320,32 @@ export function WorkspacePage() {
                       {t.projects.filters[option]}
                     </button>
                   ))}
+                  <div className="ws-search">
+                    <Search size={14} aria-hidden="true" />
+                    <Input
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder={t.projects.search}
+                      aria-label={t.projects.search}
+                    />
+                  </div>
                 </div>
                 <ProjectList
-                  items={data.projects.filter(
-                    (p) => filter === "all" || p.project.category === filter,
-                  )}
+                  items={data.projects.filter((p) => {
+                    if (filter !== "all" && p.project.category !== filter) return false;
+                    const query = search.trim().toLowerCase();
+                    if (!query) return true;
+                    return [p.project.title, p.project.summary, ...p.project.required_skills]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(query);
+                  })}
                   language={language}
                   reviewProjectId={reviewProjectId}
                   onToggleReview={(id) => setReviewProjectId(reviewProjectId === id ? null : id)}
                   onApply={(project) => setApplyProject(project)}
+                  onEdit={(project) => setEditProject(project)}
+                  onLeave={onLeave}
                   onRespond={onRespond}
                   onDelete={onDelete}
                 />
@@ -371,7 +425,11 @@ export function WorkspacePage() {
                     {data.applications.sent.length === 0 ? (
                       <p className="ws-muted">{t.applications.emptySent}</p>
                     ) : (
-                      <ApplicationRows rows={data.applications.sent} language={language} />
+                      <ApplicationRows
+                        rows={data.applications.sent}
+                        language={language}
+                        onWithdraw={onWithdraw}
+                      />
                     )}
                   </div>
                 </div>
@@ -391,7 +449,25 @@ export function WorkspacePage() {
           <AuthDialog open={authOpen} onOpenChange={setAuthOpen} language={language} />
         </Suspense>
       )}
+      {profileEditOpen && (
+        <ProfileOnboarding
+          language={language}
+          profile={data?.profile}
+          editing
+          onCancel={() => setProfileEditOpen(false)}
+        />
+      )}
       <CreateProjectDialog language={language} open={createOpen} onOpenChange={setCreateOpen} />
+      {editProject && (
+        <EditProjectDialog
+          language={language}
+          project={editProject}
+          open={Boolean(editProject)}
+          onOpenChange={(open) => {
+            if (!open) setEditProject(null);
+          }}
+        />
+      )}
       {applyProject && (
         <ApplyDialog
           language={language}
@@ -421,6 +497,8 @@ function ProjectList({
   reviewProjectId,
   onToggleReview,
   onApply,
+  onEdit,
+  onLeave,
   onRespond,
   onDelete,
 }: {
@@ -429,6 +507,8 @@ function ProjectList({
   reviewProjectId: string | null;
   onToggleReview: (id: string) => void;
   onApply: (project: ProjectRecord) => void;
+  onEdit: (project: ProjectRecord) => void;
+  onLeave: (projectId: string) => void;
   onRespond: (applicationId: string, accept: boolean) => void;
   onDelete: (projectId: string) => void;
 }) {
@@ -474,12 +554,20 @@ function ProjectList({
                     <Button variant="quiet" size="sm" onClick={() => onToggleReview(project.id)}>
                       {t.reviewApplications} ({pendingCount})
                     </Button>
+                    <Button variant="quiet" size="sm" onClick={() => onEdit(project)}>
+                      {t.edit}
+                    </Button>
                     <Button variant="destructive" size="sm" onClick={() => onDelete(project.id)}>
                       {t.delete}
                     </Button>
                   </>
                 ) : isMember ? (
-                  <span className="ws-chip ws-chip--accent">{t.member}</span>
+                  <>
+                    <span className="ws-chip ws-chip--accent">{t.member}</span>
+                    <Button variant="quiet" size="sm" onClick={() => onLeave(project.id)}>
+                      {t.leave}
+                    </Button>
+                  </>
                 ) : hasApplied ? (
                   <span className="ws-chip">{t.applied}</span>
                 ) : (
@@ -537,10 +625,12 @@ function ApplicationRows({
   rows,
   language,
   onRespond,
+  onWithdraw,
 }: {
   rows: ApplicationWithNames[];
   language: Language;
   onRespond?: (applicationId: string, accept: boolean) => void;
+  onWithdraw?: (applicationId: string) => void;
 }) {
   const t = workspaceCopy[language].applications;
   return (
@@ -562,6 +652,11 @@ function ApplicationRows({
                   {workspaceCopy[language].projects.reject}
                 </Button>
               </>
+            )}
+            {onWithdraw && row.status === "pending" && (
+              <Button variant="destructive" size="sm" onClick={() => onWithdraw(row.id)}>
+                {t.withdraw}
+              </Button>
             )}
           </div>
         </li>

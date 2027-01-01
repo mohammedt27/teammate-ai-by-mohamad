@@ -6,6 +6,7 @@ import type {
   Profile,
   ProfileInput,
   ProjectInput,
+  ProjectPatch,
   ProjectRecord,
   WorkspaceData,
 } from "./types";
@@ -83,8 +84,26 @@ export function useRespondToApplication() {
   );
 }
 
+export function useUpdateProject() {
+  return useWorkspaceMutation<{ projectId: string; patch: ProjectPatch }, ProjectRecord>(
+    (repo, userId, input) => repo.updateProject(input.projectId, userId, input.patch),
+  );
+}
+
 export function useDeleteProject() {
   return useWorkspaceMutation<string, null>((repo, userId, projectId) =>
     repo.deleteProject(projectId, userId),
+  );
+}
+
+export function useWithdrawApplication() {
+  return useWorkspaceMutation<string, null>((repo, userId, applicationId) =>
+    repo.withdrawApplication(applicationId, userId),
+  );
+}
+
+export function useLeaveProject() {
+  return useWorkspaceMutation<string, null>((repo, userId, projectId) =>
+    repo.leaveProject(projectId, userId),
   );
 }

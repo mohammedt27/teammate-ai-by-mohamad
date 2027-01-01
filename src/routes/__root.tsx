@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { alternateLinks, imageMeta } from "@/lib/seo";
+import { absoluteUrl, alternateLinks, imageMeta } from "@/lib/seo";
 import { FullscreenProvider, PageTransition, SystemAwakening } from "@/components/motion";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { isLanguage, LanguageProvider, useLanguage } from "@/components/language/language-provider";
@@ -152,6 +152,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "sitemap", href: absoluteUrl("/sitemap.xml") },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },

@@ -12,8 +12,8 @@ import type {
   ProjectApplication,
   ProjectInput,
   ProjectMember,
+  ProjectPatch,
   ProjectRecord,
-  ProjectStatus,
   ProjectWithContext,
   TeammateMatch,
   WorkspaceApplications,
@@ -38,7 +38,7 @@ export interface ProductRepository {
   updateProject(
     id: string,
     ownerId: string,
-    patch: Partial<ProjectInput> & { status?: ProjectStatus },
+    patch: ProjectPatch,
   ): Promise<DataResult<ProjectRecord>>;
   deleteProject(id: string, ownerId: string): Promise<DataResult<null>>;
   applyToProject(
@@ -51,6 +51,8 @@ export interface ProductRepository {
     ownerId: string,
     accept: boolean,
   ): Promise<DataResult<ProjectApplication>>;
+  withdrawApplication(applicationId: string, applicantId: string): Promise<DataResult<null>>;
+  leaveProject(projectId: string, userId: string): Promise<DataResult<null>>;
   listApplications(userId: string): Promise<DataResult<WorkspaceApplications>>;
   recommendTeammates(
     userId: string,
@@ -262,7 +264,7 @@ export class SupabaseProductRepository implements ProductRepository {
   async updateProject(
     id: string,
     ownerId: string,
-    patch: Partial<ProjectInput> & { status?: ProjectStatus },
+    patch: ProjectPatch,
   ): Promise<DataResult<ProjectRecord>> {
     const validated = validateProjectInput({
       title: patch.title ?? "Valid title",
@@ -352,6 +354,40 @@ export class SupabaseProductRepository implements ProductRepository {
       .single();
     if (error) return fail(error);
     return ok(data as ProjectApplication);
+  }
+
+  async withdrawApplication(applicationId: string, applicantId: string): Promise<DataResult<null>> {
+    const { data, error } = await this.client
+      .from("project_applications")
+      .delete()
+      .eq("id", applicationId)
+      .eq("applicant_id", applicantId)
+      .eq("status", "pending")
+      .select("id");
+    if (error) return fail(error);
+    if (!data?.length) return fail({ code: "PGRST116" });
+    return ok(null);
+  }
+
+  async leaveProject(projectId: string, userId: string): Promise<DataResult<null>> {
+    const { data: project, error: projectError } = await this.client
+      .from("projects")
+      .select("owner_id")
+      .eq("id", projectId)
+      .maybeSingle();
+    if (projectError) return fail(projectError);
+    if (!project) return fail({ code: "PGRST116" });
+    if ((project as { owner_id: string }).owner_id === userId) return fail({ code: "42501" });
+
+    const { data, error } = await this.client
+      .from("project_members")
+      .delete()
+      .eq("project_id", projectId)
+      .eq("user_id", userId)
+      .select("project_id");
+    if (error) return fail(error);
+    if (!data?.length) return fail({ code: "PGRST116" });
+    return ok(null);
   }
 
   async listApplications(userId: string): Promise<DataResult<WorkspaceApplications>> {

@@ -18,11 +18,16 @@ function toTagList(value: string): string[] {
 export function ProfileOnboarding({
   language,
   profile,
+  editing = false,
+  onCancel,
 }: {
   language: Language;
-  profile?: Profile | null;
+  profile?: Profile | null | undefined;
+  editing?: boolean;
+  onCancel?: () => void;
 }) {
   const t = workspaceCopy[language].onboarding;
+  const overview = workspaceCopy[language].overview;
   const errors = workspaceCopy[language].errors;
   const save = useSaveProfile();
 
@@ -51,8 +56,8 @@ export function ProfileOnboarding({
 
   return (
     <section className="ws-card ws-onboarding" aria-labelledby="ws-onboarding-title">
-      <span className="ws-eyebrow">{t.eyebrow}</span>
-      <h2 id="ws-onboarding-title">{t.title}</h2>
+      <span className="ws-eyebrow">{editing ? overview.editProfile : t.eyebrow}</span>
+      <h2 id="ws-onboarding-title">{editing ? overview.editProfile : t.title}</h2>
       <p className="ws-muted">{t.text}</p>
 
       <form className="ws-form" onSubmit={onSubmit}>
@@ -123,9 +128,16 @@ export function ProfileOnboarding({
             {saveErrorCode ? errors[saveErrorCode] : t.validation}
           </p>
         )}
-        <Button type="submit" variant="hero" disabled={save.isPending}>
-          {save.isPending ? t.saving : t.save}
-        </Button>
+        <div className="ws-actions">
+          <Button type="submit" variant="hero" disabled={save.isPending}>
+            {save.isPending ? t.saving : t.save}
+          </Button>
+          {onCancel && (
+            <Button type="button" variant="quiet" onClick={onCancel}>
+              {workspaceCopy[language].cancel}
+            </Button>
+          )}
+        </div>
       </form>
     </section>
   );

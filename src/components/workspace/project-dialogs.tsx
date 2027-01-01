@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Language, ProjectType } from "@/components/landing/content";
-import { useApplyToProject, useCreateProject } from "@/lib/product/hooks";
-import type { ProjectRecord } from "@/lib/product/types";
+import { useApplyToProject, useCreateProject, useUpdateProject } from "@/lib/product/hooks";
+import type { ProjectRecord, ProjectStatus } from "@/lib/product/types";
 import { workspaceCopy } from "./workspace-copy";
 
 function toTags(value: string): string[] {
@@ -139,6 +139,154 @@ export function CreateProjectDialog({
           )}
           <Button type="submit" variant="hero" disabled={create.isPending}>
             {create.isPending ? t.form.submitting : t.form.submit}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function EditProjectDialog({
+  language,
+  project,
+  open,
+  onOpenChange,
+}: {
+  language: Language;
+  project: ProjectRecord;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = workspaceCopy[language].projects;
+  const errors = workspaceCopy[language].errors;
+  const update = useUpdateProject();
+
+  const [title, setTitle] = useState(project.title);
+  const [summary, setSummary] = useState(project.summary);
+  const [category, setCategory] = useState<ProjectType>(project.category);
+  const [requiredSkills, setRequiredSkills] = useState(project.required_skills.join(", "));
+  const [maxMembers, setMaxMembers] = useState(project.max_members);
+  const [status, setStatus] = useState<ProjectStatus>(project.status);
+  const errorCode = update.data && !update.data.ok ? update.data.code : null;
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    update.mutate(
+      {
+        projectId: project.id,
+        patch: {
+          title,
+          summary,
+          category,
+          required_skills: toTags(requiredSkills),
+          max_members: maxMembers,
+          status,
+        },
+      },
+      {
+        onSuccess: (result) => {
+          if (result.ok) onOpenChange(false);
+        },
+      },
+    );
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) update.reset();
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="ws-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
+        <DialogTitle>{t.editTitle}</DialogTitle>
+        <DialogDescription>{t.editText}</DialogDescription>
+        <form className="ws-form" onSubmit={onSubmit}>
+          <div className="ws-field">
+            <Label htmlFor="ws-edit-project-title">{t.form.title}</Label>
+            <Input
+              id="ws-edit-project-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              minLength={3}
+              maxLength={120}
+              required
+            />
+          </div>
+          <div className="ws-field">
+            <Label htmlFor="ws-edit-project-summary">{t.form.summary}</Label>
+            <Textarea
+              id="ws-edit-project-summary"
+              value={summary}
+              onChange={(event) => setSummary(event.target.value)}
+              minLength={10}
+              maxLength={1200}
+              rows={3}
+              required
+            />
+          </div>
+          <div className="ws-field-row">
+            <div className="ws-field">
+              <Label htmlFor="ws-edit-project-category">{t.form.category}</Label>
+              <select
+                id="ws-edit-project-category"
+                className="ws-select"
+                value={category}
+                onChange={(event) => setCategory(event.target.value as ProjectType)}
+              >
+                {(["ai", "green", "community"] as const).map((option) => (
+                  <option key={option} value={option}>
+                    {t.categories[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="ws-field">
+              <Label htmlFor="ws-edit-project-status">{t.form.status}</Label>
+              <select
+                id="ws-edit-project-status"
+                className="ws-select"
+                value={status}
+                onChange={(event) => setStatus(event.target.value as ProjectStatus)}
+              >
+                {(["recruiting", "active", "completed"] as const).map((option) => (
+                  <option key={option} value={option}>
+                    {t.statuses[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="ws-field-row">
+            <div className="ws-field">
+              <Label htmlFor="ws-edit-project-max">{t.form.maxMembers}</Label>
+              <Input
+                id="ws-edit-project-max"
+                type="number"
+                min={2}
+                max={50}
+                value={maxMembers}
+                onChange={(event) => setMaxMembers(Number(event.target.value))}
+                required
+              />
+            </div>
+            <div className="ws-field">
+              <Label htmlFor="ws-edit-project-skills">{t.form.requiredSkills}</Label>
+              <Input
+                id="ws-edit-project-skills"
+                value={requiredSkills}
+                onChange={(event) => setRequiredSkills(event.target.value)}
+              />
+            </div>
+          </div>
+          {errorCode && (
+            <p className="ws-error" role="alert">
+              {errors[errorCode]}
+            </p>
+          )}
+          <Button type="submit" variant="hero" disabled={update.isPending}>
+            {update.isPending ? t.form.saving : t.form.save}
           </Button>
         </form>
       </DialogContent>

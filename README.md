@@ -21,7 +21,7 @@ Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.
 - Interactive Innovation Radar and a source-faithful Digital Campus second-floor explorer (26 locations on locally bundled architectural drawings).
 - Scroll-triggered motion and reduced-motion support.
 - Real account creation, log-in, Google sign-in, and password recovery via Supabase Auth; honest preview dialogs for landing actions whose backend is not connected yet (e.g. team actions).
-- Authenticated `/workspace` (noindex) backed by Supabase: bilingual profile onboarding, real project/team creation and applications, deterministic skills-based teammate matching, and application review.
+- Authenticated `/workspace` (noindex) backed by Supabase: bilingual profile onboarding and editing, real project/team creation, editing, and status updates, project search and category filters, applying and withdrawing pending applications, leaving teams, deterministic skills-based teammate matching with explainable reasons, and application review.
 - Bilingual 404/error screens, canonical + `hreflang` metadata, Open Graph cover, and sitemap.
 
 ## Supabase setup (Auth + product data)
@@ -37,7 +37,7 @@ Account and workspace actions go through Supabase (`src/lib/supabase.ts`, `src/c
    VITE_SITE_URL=https://your-domain.example
    ```
 
-2. Apply the product schema with `supabase db push` (using `SUPABASE_DB_URL`) or paste `supabase/migrations/20261231000000_product_schema.sql` into the Supabase SQL Editor. It creates `profiles`, `projects`, `project_members`, and `project_applications`, the `auth.users` → `profiles` trigger, owner/capacity triggers, indexes, and Row Level Security policies.
+2. Apply all migrations in `supabase/migrations/` in chronological order with `supabase db push` (using `SUPABASE_DB_URL`) or paste them into the Supabase SQL Editor. The base migration creates `profiles`, `projects`, `project_members`, and `project_applications`, the `auth.users` → `profiles` trigger, owner/capacity triggers, indexes, and Row Level Security policies; the follow-up migration adds the RLS policy allowing applicants to withdraw their own pending applications.
 
 3. In Supabase **Authentication → URL Configuration**, add your site origin to **Site URL** and **Redirect URLs** (e.g. `http://localhost:3000/**` and `https://your-domain.example/**`). This is required for email confirmation, password reset links, and Google OAuth redirects.
 

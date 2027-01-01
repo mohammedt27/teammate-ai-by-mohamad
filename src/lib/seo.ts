@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://teammate-ai-by-mohamad.lovable.app";
+const DEFAULT_SITE_URL = "https://teammate-ai-by-mohamad-e9yo-teammate-a.vercel.app";
 
 /** Override with VITE_SITE_URL when deploying to another domain. */
 export function siteUrl(): string {

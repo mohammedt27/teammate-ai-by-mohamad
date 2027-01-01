@@ -76,6 +76,7 @@ class QueryBuilder {
       const incoming = mutation.args[0] as Row;
       const newRow: Row = {
         id: incoming["id"] ?? `generated-${this.store[this.table].length + 1}`,
+        ...(this.table === "project_applications" ? { status: "pending" } : {}),
         ...incoming,
       };
       const index = rows.findIndex((r) => r["id"] === newRow["id"]);
@@ -105,9 +106,8 @@ class QueryBuilder {
       return { data: updated, error: null };
     }
     if (mutation?.kind === "delete") {
-      this.store[this.table] = this.store[this.table].filter(
-        (row) => !rows.some((r) => r["id"] === row["id"]),
-      );
+      const removed = new Set(rows);
+      this.store[this.table] = this.store[this.table].filter((row) => !removed.has(row));
       return { data: rows, error: null };
     }
 
@@ -294,6 +294,28 @@ describe("SupabaseProductRepository", () => {
     const response = await full.respondToApplication("app-1", "owner", true);
     expect(response.ok).toBe(false);
     if (!response.ok) expect(response.code).toBe("full");
+  });
+
+  it("withdraws own pending applications and prevents owners from leaving", async () => {
+    const store = baseStore();
+    const applicantRepo = new SupabaseProductRepository(createClient(store, "applicant"));
+    const applied = await applicantRepo.applyToProject("proj-1", "applicant", "I can help");
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+
+    const withdrawn = await applicantRepo.withdrawApplication(applied.data.id, "applicant");
+    expect(withdrawn.ok).toBe(true);
+    expect(store.project_applications).toHaveLength(0);
+
+    const ownerRepo = new SupabaseProductRepository(createClient(store, "owner"));
+    const ownerLeave = await ownerRepo.leaveProject("proj-1", "owner");
+    expect(ownerLeave.ok).toBe(false);
+    if (!ownerLeave.ok) expect(ownerLeave.code).toBe("permission_denied");
+
+    store.project_members.push({ project_id: "proj-1", user_id: "applicant", role: "member" });
+    const memberLeave = await applicantRepo.leaveProject("proj-1", "applicant");
+    expect(memberLeave.ok).toBe(true);
+    expect(store.project_members).toHaveLength(1);
   });
 
   it("recommends completed profiles excluding the requester and aggregates workspace data", async () => {

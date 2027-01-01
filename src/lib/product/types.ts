@@ -69,6 +69,15 @@ export interface ProjectInput {
   max_members: number;
 }
 
+export interface ProjectPatch {
+  title?: string;
+  summary?: string;
+  category?: ProjectType;
+  required_skills?: string[];
+  max_members?: number;
+  status?: ProjectStatus;
+}
+
 export interface MatchTarget {
   skills?: readonly string[];
   interests?: readonly string[];

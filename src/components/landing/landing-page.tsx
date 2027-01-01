@@ -145,7 +145,7 @@ export function LandingPage() {
     setDialogOpen(true);
   };
   const { scrolled, barRef } = useScrollProgress();
-  const { status, user, signOut } = useAuth();
+  const { status, user, recoveryMode, signOut } = useAuth();
   const t = copy[language];
   const tAuth = authCopy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
@@ -156,6 +156,12 @@ export function LandingPage() {
     const timer = window.setTimeout(() => prefetchDialog(), 1500);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // A Supabase password-recovery redirect should present the new-password form
+  // immediately instead of leaving the visitor signed in without a prompt.
+  useEffect(() => {
+    if (recoveryMode) openDialog("auth");
+  }, [recoveryMode]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;

@@ -18,4 +18,4 @@ User-agent: *
 Allow: /
 Disallow: /workspace
 
-Sitemap: https://teammate-ai-by-mohamad.lovable.app/sitemap.xml
+Sitemap: https://teammate-ai-by-mohamad-e9yo-teammate-a.vercel.app/sitemap.xml
