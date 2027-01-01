@@ -17,6 +17,10 @@ export interface Profile {
   interests: string[];
   language: LanguageCode;
   profile_role: ProfileRole | null;
+  avatar_url: string;
+  project_idea: string;
+  looking_for: string;
+  portfolio_url: string;
   onboarding_completed: boolean;
   created_at: string;
   updated_at: string;
@@ -31,6 +35,7 @@ export interface ProjectRecord {
   required_skills: string[];
   status: ProjectStatus;
   max_members: number;
+  cover_url: string;
   created_at: string;
   updated_at: string;
 }
@@ -39,6 +44,16 @@ export interface ProjectMember {
   project_id: string;
   user_id: string;
   role: "owner" | "member";
+  title: string;
+  joined_at: string;
+}
+
+export interface ProjectMemberInfo {
+  user_id: string;
+  display_name: string;
+  avatar_url: string;
+  role: "owner" | "member";
+  title: string;
   joined_at: string;
 }
 
@@ -61,6 +76,10 @@ export interface ProfileInput {
   interests: string[];
   language: LanguageCode;
   profile_role: ProfileRole;
+  avatar_url?: string;
+  project_idea?: string;
+  looking_for?: string;
+  portfolio_url?: string;
   onboarding_completed: boolean;
 }
 
@@ -70,6 +89,7 @@ export interface ProjectInput {
   category: ProjectType;
   required_skills: string[];
   max_members: number;
+  cover_url?: string;
 }
 
 export interface ProjectPatch {
@@ -79,6 +99,7 @@ export interface ProjectPatch {
   required_skills?: string[];
   max_members?: number;
   status?: ProjectStatus;
+  cover_url?: string;
 }
 
 export interface MatchTarget {
@@ -97,6 +118,7 @@ export interface TeammateMatch {
     | "shared_skills"
     | "complementary_skills"
     | "shared_interests"
+    | "role_complement"
     | "profile";
 }
 
@@ -105,6 +127,8 @@ export type ProductErrorCode =
   | "unauthenticated"
   | "not_found"
   | "permission_denied"
+  | "schema_outdated"
+  | "rate_limited"
   | "full"
   | "validation"
   | "generic";
@@ -131,6 +155,68 @@ export interface ProjectWithContext {
   canReview: boolean;
   /** Included only for projects owned by the current user. */
   applications?: ApplicationWithNames[] | undefined;
+  members?: ProjectMemberInfo[];
+}
+
+export type NotificationType =
+  | "application_received"
+  | "application_accepted"
+  | "application_rejected"
+  | "invite_received"
+  | "invite_accepted"
+  | "invite_declined";
+
+export interface NotificationRecord {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  project_id: string | null;
+  application_id: string | null;
+  invite_id: string | null;
+  actor_id: string | null;
+  read: boolean;
+  created_at: string;
+  project_title?: string | null;
+  actor_name?: string | null;
+}
+
+export interface ProjectMessage {
+  id: string;
+  project_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author_name?: string | null;
+  author_avatar?: string | null;
+}
+
+export interface ProjectInvite {
+  id: string;
+  project_id: string;
+  inviter_id: string;
+  invitee_id: string;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+  project_title?: string | null;
+  inviter_name?: string | null;
+  invitee_name?: string | null;
+}
+
+export interface WorkspaceInvites {
+  received: ProjectInvite[];
+  sent: ProjectInvite[];
+}
+
+export interface ReportInput {
+  target_type: "project" | "user";
+  target_id: string;
+  reason: string;
+  details: string;
+}
+
+export interface PublicStats {
+  users: number;
+  projects: number;
 }
 
 export interface WorkspaceData {
@@ -138,4 +224,6 @@ export interface WorkspaceData {
   projects: ProjectWithContext[];
   matches: TeammateMatch[];
   applications: WorkspaceApplications;
+  invites: WorkspaceInvites;
+  blockedIds: string[];
 }

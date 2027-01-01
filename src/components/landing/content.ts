@@ -105,6 +105,10 @@ export const copy = {
     details: "تفاصيل المشروع",
     filterLabel: "تصفية المشاريع",
     filters: { all: "الكل", ai: "ذكاء اصطناعي", green: "استدامة", community: "مجتمعات" },
+    statsLabel: "أرقام المنصة الآن",
+    statsUsers: "عضو مكتمل الملف",
+    statsProjects: "مشروع نشط",
+    projectSharePage: "صفحة المشروع",
     aboutLabel: "من نحن",
     aboutTitle: "حيث تلتقي الأفكار بالأشخاص المناسبين.",
     aboutText:
@@ -281,6 +285,10 @@ export const copy = {
     details: "Project details",
     filterLabel: "Filter projects",
     filters: { all: "All", ai: "AI", green: "Sustainability", community: "Communities" },
+    statsLabel: "Live platform numbers",
+    statsUsers: "members with completed profiles",
+    statsProjects: "active projects",
+    projectSharePage: "Project page",
     aboutLabel: "About Us",
     aboutTitle: "Where ideas meet the right people.",
     aboutText:

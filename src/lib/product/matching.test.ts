@@ -12,6 +12,10 @@ function profile(overrides: Partial<Profile> & { id: string }): Profile {
     interests: [],
     language: "ar",
     profile_role: "collaborator",
+    avatar_url: "",
+    project_idea: "",
+    looking_for: "",
+    portfolio_url: "",
     onboarding_completed: true,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
@@ -44,6 +48,15 @@ describe("product matching", () => {
     expect(match.reason).toBe("shared_and_complementary");
     expect(match.score).toBeGreaterThan(40);
     expect(match.score).toBeLessThanOrEqual(100);
+  });
+
+  it("rewards complementary roles when role preference is supplied", () => {
+    const collaborator = profile({ id: "p2", profile_role: "collaborator", skills: [] });
+    const plain = scoreMatch(collaborator, { skills: ["React"] });
+    const complementary = scoreMatch(collaborator, { skills: ["React"] }, { preferRole: "owner" });
+    expect(complementary.score).toBe(plain.score + 15);
+    expect(complementary.score).toBeLessThanOrEqual(100);
+    expect(complementary.reason).toBe("role_complement");
   });
 
   it("ranks completed profiles, excludes the requester, and respects the limit", () => {

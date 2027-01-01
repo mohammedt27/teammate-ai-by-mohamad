@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from "react";
-import { Briefcase, Users } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Briefcase, Upload, Users, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Language } from "@/components/landing/content";
-import { useSaveProfile } from "@/lib/product/hooks";
+import { useProductSession, useSaveProfile } from "@/lib/product/hooks";
+import { uploadImage, validateImageFile } from "@/lib/product/storage";
 import type { Profile, ProfileRole } from "@/lib/product/types";
 import { workspaceCopy } from "./workspace-copy";
 
@@ -21,16 +23,21 @@ export function ProfileOnboarding({
   profile,
   editing = false,
   onCancel,
+  onSaved,
 }: {
   language: Language;
   profile?: Profile | null | undefined;
   editing?: boolean;
   onCancel?: () => void;
+  onSaved?: () => void;
 }) {
   const t = workspaceCopy[language].onboarding;
   const overview = workspaceCopy[language].overview;
   const errors = workspaceCopy[language].errors;
+  const toasts = workspaceCopy[language].toasts;
   const save = useSaveProfile();
+  const { userId } = useProductSession();
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const [role, setRole] = useState<ProfileRole | null>(profile?.profile_role ?? null);
   const [step, setStep] = useState<"role" | "details">(profile?.profile_role ? "details" : "role");
@@ -40,6 +47,12 @@ export function ProfileOnboarding({
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [skills, setSkills] = useState((profile?.skills ?? []).join(", "));
   const [interests, setInterests] = useState((profile?.interests ?? []).join(", "));
+  const [projectIdea, setProjectIdea] = useState(profile?.project_idea ?? "");
+  const [lookingFor, setLookingFor] = useState(profile?.looking_for ?? "");
+  const [portfolioUrl, setPortfolioUrl] = useState(profile?.portfolio_url ?? "");
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? "");
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [roleError, setRoleError] = useState(false);
 
   const saveErrorCode = save.data && !save.data.ok ? save.data.code : null;
@@ -50,6 +63,25 @@ export function ProfileOnboarding({
     setStep("details");
   }
 
+  async function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !userId) return;
+    if (validateImageFile(file)) {
+      setAvatarError(t.avatarInvalid);
+      return;
+    }
+    setAvatarError(null);
+    setUploading(true);
+    const result = await uploadImage("avatars", userId, file);
+    setUploading(false);
+    if (!result.ok) {
+      setAvatarError(errors[result.code] ?? errors.generic);
+      return;
+    }
+    setAvatarUrl(result.data.url);
+  }
+
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!role) {
@@ -57,17 +89,31 @@ export function ProfileOnboarding({
       setStep("role");
       return;
     }
-    save.mutate({
-      display_name: displayName,
-      university,
-      major,
-      bio,
-      skills: toTagList(skills),
-      interests: toTagList(interests),
-      language,
-      profile_role: role,
-      onboarding_completed: true,
-    });
+    save.mutate(
+      {
+        display_name: displayName,
+        university,
+        major,
+        bio,
+        skills: toTagList(skills),
+        interests: toTagList(interests),
+        language,
+        profile_role: role,
+        avatar_url: avatarUrl,
+        project_idea: role === "owner" ? projectIdea : "",
+        looking_for: role === "collaborator" ? lookingFor : "",
+        portfolio_url: portfolioUrl,
+        onboarding_completed: true,
+      },
+      {
+        onSuccess: (result) => {
+          if (result.ok) {
+            toast.success(toasts.saved);
+            onSaved?.();
+          }
+        },
+      },
+    );
   }
 
   if (step === "role") {
@@ -136,6 +182,46 @@ export function ProfileOnboarding({
 
       <form className="ws-form" onSubmit={onSubmit}>
         <div className="ws-field">
+          <Label>{t.avatar}</Label>
+          <div className="ws-avatar-row">
+            {avatarUrl ? (
+              <img className="ws-avatar-preview" src={avatarUrl} alt={t.avatar} />
+            ) : (
+              <span className="ws-avatar-preview ws-avatar-placeholder" aria-hidden="true">
+                {(displayName || "?").charAt(0).toUpperCase()}
+              </span>
+            )}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="sr-only"
+              onChange={(event) => void onAvatarChange(event)}
+            />
+            <Button
+              type="button"
+              variant="quiet"
+              size="sm"
+              disabled={uploading}
+              onClick={() => fileInput.current?.click()}
+            >
+              <Upload size={14} />
+              {uploading ? t.avatarUploading : t.avatarUpload}
+            </Button>
+            {avatarUrl && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setAvatarUrl("")}>
+                <X size={14} />
+                {t.avatarRemove}
+              </Button>
+            )}
+          </div>
+          {avatarError && (
+            <p className="ws-error" role="alert">
+              {avatarError}
+            </p>
+          )}
+        </div>
+        <div className="ws-field">
           <Label htmlFor="ws-display-name">{t.displayName}</Label>
           <Input
             id="ws-display-name"
@@ -195,6 +281,44 @@ export function ProfileOnboarding({
               placeholder={t.skillsHint}
             />
           </div>
+        </div>
+        {role === "owner" && (
+          <div className="ws-field">
+            <Label htmlFor="ws-project-idea">{t.projectIdea}</Label>
+            <Textarea
+              id="ws-project-idea"
+              value={projectIdea}
+              onChange={(event) => setProjectIdea(event.target.value)}
+              placeholder={t.projectIdeaHint}
+              maxLength={600}
+              rows={3}
+            />
+          </div>
+        )}
+        {role === "collaborator" && (
+          <div className="ws-field">
+            <Label htmlFor="ws-looking-for">{t.lookingFor}</Label>
+            <Textarea
+              id="ws-looking-for"
+              value={lookingFor}
+              onChange={(event) => setLookingFor(event.target.value)}
+              placeholder={t.lookingForHint}
+              maxLength={300}
+              rows={2}
+            />
+          </div>
+        )}
+        <div className="ws-field">
+          <Label htmlFor="ws-portfolio">{t.portfolioUrl}</Label>
+          <Input
+            id="ws-portfolio"
+            type="url"
+            dir="ltr"
+            value={portfolioUrl}
+            onChange={(event) => setPortfolioUrl(event.target.value)}
+            placeholder={t.portfolioUrlHint}
+            maxLength={300}
+          />
         </div>
 
         {(saveErrorCode || save.isError) && (

@@ -1,11 +1,19 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Image as ImageIcon, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Language, ProjectType } from "@/components/landing/content";
-import { useApplyToProject, useCreateProject, useUpdateProject } from "@/lib/product/hooks";
+import {
+  useApplyToProject,
+  useCreateProject,
+  useProductSession,
+  useUpdateProject,
+} from "@/lib/product/hooks";
+import { uploadImage, validateImageFile } from "@/lib/product/storage";
 import type { ProjectRecord, ProjectStatus } from "@/lib/product/types";
 import { workspaceCopy } from "./workspace-copy";
 
@@ -14,6 +22,45 @@ function toTags(value: string): string[] {
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
+}
+
+function useCoverUpload(language: Language) {
+  const { userId } = useProductSession();
+  const t = workspaceCopy[language].onboarding;
+  const errors = workspaceCopy[language].errors;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [coverUrl, setCoverUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !userId) return;
+    if (validateImageFile(file)) {
+      setError(t.avatarInvalid);
+      return;
+    }
+    setError(null);
+    setUploading(true);
+    const result = await uploadImage("covers", userId, file);
+    setUploading(false);
+    if (!result.ok) {
+      setError(errors[result.code] ?? errors.generic);
+      return;
+    }
+    setCoverUrl(result.data.url);
+  }
+
+  return {
+    inputRef,
+    coverUrl,
+    setCoverUrl,
+    uploading,
+    error,
+    onChange,
+    reset: () => setCoverUrl(""),
+  };
 }
 
 export function CreateProjectDialog({
@@ -27,7 +74,10 @@ export function CreateProjectDialog({
 }) {
   const t = workspaceCopy[language].projects;
   const errors = workspaceCopy[language].errors;
+  const toasts = workspaceCopy[language].toasts;
+  const uploadT = workspaceCopy[language].onboarding;
   const create = useCreateProject();
+  const cover = useCoverUpload(language);
 
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -44,13 +94,16 @@ export function CreateProjectDialog({
         category,
         required_skills: toTags(requiredSkills),
         max_members: maxMembers,
+        cover_url: cover.coverUrl,
       },
       {
         onSuccess: (result) => {
           if (result.ok) {
+            toast.success(toasts.projectCreated);
             setTitle("");
             setSummary("");
             setRequiredSkills("");
+            cover.reset();
             onOpenChange(false);
           }
         },
@@ -132,6 +185,34 @@ export function CreateProjectDialog({
               onChange={(event) => setRequiredSkills(event.target.value)}
             />
           </div>
+          <div className="ws-field">
+            <Label>{t.form.cover}</Label>
+            {cover.coverUrl && (
+              <img className="ws-cover-preview" src={cover.coverUrl} alt="" aria-hidden="true" />
+            )}
+            <input
+              ref={cover.inputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="sr-only"
+              onChange={(event) => void cover.onChange(event)}
+            />
+            <Button
+              type="button"
+              variant="quiet"
+              size="sm"
+              disabled={cover.uploading}
+              onClick={() => cover.inputRef.current?.click()}
+            >
+              {cover.uploading ? <Upload size={14} /> : <ImageIcon size={14} />}
+              {cover.uploading ? uploadT.avatarUploading : t.form.cover}
+            </Button>
+            {cover.error && (
+              <p className="ws-error" role="alert">
+                {cover.error}
+              </p>
+            )}
+          </div>
           {errorCode && (
             <p className="ws-error" role="alert">
               {errors[errorCode]}
@@ -159,7 +240,10 @@ export function EditProjectDialog({
 }) {
   const t = workspaceCopy[language].projects;
   const errors = workspaceCopy[language].errors;
+  const toasts = workspaceCopy[language].toasts;
+  const uploadT = workspaceCopy[language].onboarding;
   const update = useUpdateProject();
+  const cover = useCoverUpload(language);
 
   const [title, setTitle] = useState(project.title);
   const [summary, setSummary] = useState(project.summary);
@@ -181,11 +265,15 @@ export function EditProjectDialog({
           required_skills: toTags(requiredSkills),
           max_members: maxMembers,
           status,
+          cover_url: cover.coverUrl || project.cover_url,
         },
       },
       {
         onSuccess: (result) => {
-          if (result.ok) onOpenChange(false);
+          if (result.ok) {
+            toast.success(toasts.projectUpdated);
+            onOpenChange(false);
+          }
         },
       },
     );
@@ -280,6 +368,39 @@ export function EditProjectDialog({
               />
             </div>
           </div>
+          <div className="ws-field">
+            <Label>{t.form.cover}</Label>
+            {(cover.coverUrl || project.cover_url) && (
+              <img
+                className="ws-cover-preview"
+                src={cover.coverUrl || project.cover_url}
+                alt=""
+                aria-hidden="true"
+              />
+            )}
+            <input
+              ref={cover.inputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="sr-only"
+              onChange={(event) => void cover.onChange(event)}
+            />
+            <Button
+              type="button"
+              variant="quiet"
+              size="sm"
+              disabled={cover.uploading}
+              onClick={() => cover.inputRef.current?.click()}
+            >
+              {cover.uploading ? <Upload size={14} /> : <ImageIcon size={14} />}
+              {cover.uploading ? uploadT.avatarUploading : t.form.cover}
+            </Button>
+            {cover.error && (
+              <p className="ws-error" role="alert">
+                {cover.error}
+              </p>
+            )}
+          </div>
           {errorCode && (
             <p className="ws-error" role="alert">
               {errors[errorCode]}
@@ -307,6 +428,7 @@ export function ApplyDialog({
 }) {
   const t = workspaceCopy[language].projects;
   const errors = workspaceCopy[language].errors;
+  const toasts = workspaceCopy[language].toasts;
   const apply = useApplyToProject();
   const [message, setMessage] = useState("");
 
@@ -317,6 +439,7 @@ export function ApplyDialog({
       {
         onSuccess: (result) => {
           if (result.ok) {
+            toast.success(toasts.applicationSent);
             setMessage("");
             onOpenChange(false);
           }

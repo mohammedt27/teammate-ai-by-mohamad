@@ -7,6 +7,7 @@ const usePublicProjects = vi.fn();
 
 vi.mock("@/lib/product/hooks", () => ({
   usePublicProjects: () => usePublicProjects(),
+  usePublicStats: () => ({ data: { ok: false, code: "not_configured" } }),
 }));
 
 import { ProjectExplorer } from "./project-explorer";
@@ -21,6 +22,7 @@ const liveProject: ProjectWithContext = {
     required_skills: ["React", "GIS"],
     status: "recruiting",
     max_members: 4,
+    cover_url: "",
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
   },

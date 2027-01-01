@@ -205,6 +205,9 @@ export function LandingPage() {
 
   return (
     <div dir={language === "ar" ? "rtl" : "ltr"}>
+      <a className="skip-link" href="#main-content">
+        {language === "ar" ? "تخطَّ إلى المحتوى الرئيسي" : "Skip to main content"}
+      </a>
       <LivingAtmosphere activeSection={activeAnchor} />
       <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div ref={barRef} className="scroll-progress-bar" aria-hidden="true" />
@@ -294,7 +297,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         <section className="hero" id="home">
           <ParallaxLayer speed="background" maxOffset={36} className="hero-art-layer" ariaHidden>
             <img

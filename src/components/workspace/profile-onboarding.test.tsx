@@ -5,6 +5,7 @@ import type { Profile } from "@/lib/product/types";
 const mutate = vi.fn();
 
 vi.mock("@/lib/product/hooks", () => ({
+  useProductSession: () => ({ userId: "user-1" }),
   useSaveProfile: () => ({
     mutate,
     isPending: false,
@@ -25,6 +26,10 @@ const baseProfile: Profile = {
   interests: [],
   language: "en",
   profile_role: "collaborator",
+  avatar_url: "",
+  project_idea: "",
+  looking_for: "",
+  portfolio_url: "",
   onboarding_completed: true,
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",

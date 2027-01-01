@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DigitalCampusRouteImport } from './routes/digital-campus'
+import { Route as SitemapProjectsRouteImport } from './routes/sitemap-projects'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +25,74 @@ const DigitalCampusRoute = DigitalCampusRouteImport.update({
   path: '/digital-campus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapProjectsRoute = SitemapProjectsRouteImport.update({
+  id: '/sitemap-projects',
+  path: '/sitemap-projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/digital-campus': typeof DigitalCampusRoute
+  '/sitemap-projects': typeof SitemapProjectsRoute
   '/workspace': typeof WorkspaceRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/digital-campus': typeof DigitalCampusRoute
+  '/sitemap-projects': typeof SitemapProjectsRoute
   '/workspace': typeof WorkspaceRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/digital-campus': typeof DigitalCampusRoute
+  '/sitemap-projects': typeof SitemapProjectsRoute
   '/workspace': typeof WorkspaceRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/digital-campus' | '/workspace'
+  fullPaths:
+    | '/'
+    | '/digital-campus'
+    | '/sitemap-projects'
+    | '/workspace'
+    | '/projects/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/digital-campus' | '/workspace'
-  id: '__root__' | '/' | '/digital-campus' | '/workspace'
+  to:
+    | '/'
+    | '/digital-campus'
+    | '/sitemap-projects'
+    | '/workspace'
+    | '/projects/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/digital-campus'
+    | '/sitemap-projects'
+    | '/workspace'
+    | '/projects/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DigitalCampusRoute: typeof DigitalCampusRoute
+  SitemapProjectsRoute: typeof SitemapProjectsRoute
   WorkspaceRoute: typeof WorkspaceRoute
+  ProjectsIdRoute: typeof ProjectsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +111,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DigitalCampusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap-projects': {
+      id: '/sitemap-projects'
+      path: '/sitemap-projects'
+      fullPath: '/sitemap-projects'
+      preLoaderRoute: typeof SitemapProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workspace': {
       id: '/workspace'
       path: '/workspace'
       fullPath: '/workspace'
       preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$id': {
+      id: '/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +138,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DigitalCampusRoute: DigitalCampusRoute,
+  SitemapProjectsRoute: SitemapProjectsRoute,
   WorkspaceRoute: WorkspaceRoute,
+  ProjectsIdRoute: ProjectsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

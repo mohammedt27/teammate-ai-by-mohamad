@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BrainCircuit, Leaf, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/lazy-dialog";
 import { TiltCard } from "@/components/motion";
-import { usePublicProjects } from "@/lib/product/hooks";
+import { usePublicProjects, usePublicStats } from "@/lib/product/hooks";
 import type { ProjectWithContext } from "@/lib/product/types";
 import { copy, type Language, type ProjectFilter } from "./content";
 import { Reveal } from "./motion";
@@ -79,6 +79,8 @@ export function ProjectExplorer({ language }: { language: Language }) {
   const t = copy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
   const projectsQuery = usePublicProjects();
+  const statsQuery = usePublicStats();
+  const stats = statsQuery.data?.ok ? statsQuery.data.data : null;
 
   const allProjects = projectsQuery.data?.ok ? projectsQuery.data.data : [];
   const visibleProjects =
@@ -100,6 +102,19 @@ export function ProjectExplorer({ language }: { language: Language }) {
           </div>
         </div>
       </Reveal>
+      {stats && (
+        <Reveal delay={60}>
+          <div className="project-stats" aria-label={t.statsLabel}>
+            <span className="project-stats-label">{t.statsLabel}</span>
+            <span className="project-stat">
+              <strong>{stats.users}</strong> {t.statsUsers}
+            </span>
+            <span className="project-stat">
+              <strong>{stats.projects}</strong> {t.statsProjects}
+            </span>
+          </div>
+        </Reveal>
+      )}
       <Reveal delay={80}>
         <div className="project-filters" role="group" aria-label={t.filterLabel}>
           {filters.map((item) => (
@@ -160,12 +175,19 @@ export function ProjectExplorer({ language }: { language: Language }) {
                   </span>
                 ))}
               </div>
-              <Button asChild variant="hero">
-                <Link to="/workspace">
-                  {t.projectOpenWorkspace}
-                  <Arrow />
-                </Link>
-              </Button>
+              <div className="project-dialog-actions">
+                <Button asChild variant="hero">
+                  <Link to="/workspace">
+                    {t.projectOpenWorkspace}
+                    <Arrow />
+                  </Link>
+                </Button>
+                <Button asChild variant="quiet">
+                  <Link to="/projects/$id" params={{ id: selected.project.id }}>
+                    {t.projectSharePage}
+                  </Link>
+                </Button>
+              </div>
             </DialogContent>
           </Dialog>
         </Suspense>

@@ -1,13 +1,17 @@
 {
+  "id": "/",
   "name": "TEAMMATE AI",
   "short_name": "TEAMMATE AI",
   "description": "Find your people. Build something greater.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B1020",
   "theme_color": "#0B1020",
+  "categories": ["social", "productivity", "education"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -20,6 +24,20 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Workspace",
+      "short_name": "Workspace",
+      "url": "/workspace",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Digital Campus",
+      "short_name": "Campus",
+      "url": "/digital-campus",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

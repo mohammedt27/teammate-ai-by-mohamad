@@ -1,4 +1,4 @@
-import type { MatchTarget, Profile, TeammateMatch } from "./types";
+import type { MatchTarget, Profile, ProfileRole, TeammateMatch } from "./types";
 
 /** Normalize free-form skill/interest tags for case-insensitive comparison. */
 export function normalizeTag(tag: string): string {
@@ -41,7 +41,11 @@ function intersect(
  * (20), shared interests (25), and profile completeness (15).
  * No external AI service is claimed or required.
  */
-export function scoreMatch(profile: Profile, target: MatchTarget): TeammateMatch {
+export function scoreMatch(
+  profile: Profile,
+  target: MatchTarget,
+  options: { preferRole?: ProfileRole } = {},
+): TeammateMatch {
   const targetSkills = cleanTags(target.skills ?? []);
   const targetInterests = cleanTags(target.interests ?? []);
   const profileSkills = cleanTags(profile.skills);
@@ -66,9 +70,19 @@ export function scoreMatch(profile: Profile, target: MatchTarget): TeammateMatch
     (profile.major.trim() ? 3 : 0) +
     (profileSkills.length >= 2 ? 4 : 0);
 
+  // Owners are matched with collaborators and vice versa so teams form around
+  // complementary intent instead of stacking only project owners together.
+  const roleComplement = Boolean(
+    options.preferRole && profile.profile_role && profile.profile_role !== options.preferRole,
+  );
+  const roleBonus = roleComplement ? 15 : 0;
+
   const score = Math.max(
     0,
-    Math.min(100, Math.round(sharedSkillPart + complementaryPart + interestPart + profilePart)),
+    Math.min(
+      100,
+      Math.round(sharedSkillPart + complementaryPart + interestPart + profilePart + roleBonus),
+    ),
   );
 
   let reason: TeammateMatch["reason"] = "profile";
@@ -80,6 +94,8 @@ export function scoreMatch(profile: Profile, target: MatchTarget): TeammateMatch
     reason = "complementary_skills";
   } else if (interestOverlap.matched.length) {
     reason = "shared_interests";
+  } else if (roleComplement) {
+    reason = "role_complement";
   }
 
   return {
@@ -96,15 +112,20 @@ export function scoreMatch(profile: Profile, target: MatchTarget): TeammateMatch
 export function rankTeammates(
   profiles: readonly Profile[],
   target: MatchTarget,
-  options: { excludeUserId?: string; limit?: number; requireOnboarding?: boolean } = {},
+  options: {
+    excludeUserId?: string;
+    limit?: number;
+    requireOnboarding?: boolean;
+    preferRole?: ProfileRole;
+  } = {},
 ): TeammateMatch[] {
-  const { excludeUserId, limit = 12, requireOnboarding = true } = options;
+  const { excludeUserId, limit = 12, requireOnboarding = true, preferRole } = options;
   return profiles
     .filter(
       (profile) =>
         profile.id !== excludeUserId && (!requireOnboarding || profile.onboarding_completed),
     )
-    .map((profile) => scoreMatch(profile, target))
+    .map((profile) => scoreMatch(profile, target, preferRole ? { preferRole } : {}))
     .sort(
       (a, b) =>
         b.score - a.score ||

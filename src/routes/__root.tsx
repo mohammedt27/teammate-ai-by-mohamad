@@ -4,14 +4,18 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { WifiOff } from "lucide-react";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { installGlobalErrorTracking, trackError, trackEvent } from "../lib/telemetry";
 import { absoluteUrl, alternateLinks, imageMeta } from "@/lib/seo";
 import { FullscreenProvider, PageTransition, SystemAwakening } from "@/components/motion";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -76,6 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const t = statusCopy[useStatusLanguage()];
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    trackError(error, "manual");
   }, [error]);
 
   return (
@@ -179,6 +184,45 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function OfflineBanner() {
+  const { language } = useLanguage();
+  const [offline, setOffline] = useState(
+    typeof navigator === "undefined" ? false : !navigator.onLine,
+  );
+  useEffect(() => {
+    const goOnline = () => setOffline(false);
+    const goOffline = () => setOffline(true);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+  if (!offline) return null;
+  return (
+    <div className="offline-banner" role="status" dir={language === "ar" ? "rtl" : "ltr"}>
+      <WifiOff size={14} />
+      {language === "ar"
+        ? "أنت غير متصل بالإنترنت — تُعرض البيانات المحفوظة وقد يتعذر إرسال التغييرات."
+        : "You are offline — cached data is shown and changes may fail to send."}
+    </div>
+  );
+}
+
+function Telemetry() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => installGlobalErrorTracking(), []);
+
+  useEffect(() => {
+    if (!pathname) return;
+    trackEvent("page_view", {}, pathname);
+  }, [pathname]);
+
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -188,10 +232,13 @@ function RootComponent() {
         <AuthProvider>
           <FullscreenProvider>
             <SystemAwakening />
+            <Telemetry />
+            <OfflineBanner />
             <PageTransition>
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />
             </PageTransition>
+            <Toaster position="top-center" richColors closeButton />
           </FullscreenProvider>
         </AuthProvider>
       </LanguageProvider>
