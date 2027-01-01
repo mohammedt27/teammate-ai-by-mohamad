@@ -17,8 +17,8 @@ Co-Founded, Created, Designed & Developed by Mohammed Tareq & Mumin Mohammed.
 - Arabic RTL by default, with an English LTR switch persisted in `localStorage` and a cookie (`?lang=ar|en` overrides the saved choice for shareable links).
 - Responsive dark interface built with semantic design tokens.
 - Interactive collaboration network, expandable feature panels, project filters, and project detail dialogs.
-- Demonstration dashboard with selectable teammate profiles, matching scores, and team composition.
-- Interactive Innovation Radar and a source-faithful Digital Campus second-floor explorer (26 locations on locally bundled architectural drawings).
+- Live project catalog loaded from Supabase on the landing page (no built-in demonstration records).
+- A source-faithful Digital Campus second-floor explorer (26 locations on locally bundled architectural drawings).
 - Scroll-triggered motion and reduced-motion support.
 - Real account creation, log-in, Google sign-in, and password recovery via Supabase Auth; honest preview dialogs for landing actions whose backend is not connected yet (e.g. team actions).
 - Authenticated `/workspace` (noindex) backed by Supabase: bilingual profile onboarding and editing, real project/team creation, editing, and status updates, project search and category filters, applying and withdrawing pending applications, leaving teams, deterministic skills-based teammate matching with explainable reasons, and application review.
@@ -49,7 +49,7 @@ The anon key is public by design; user data is protected by the Row Level Securi
 
 ## Data status
 
-The landing page's projects, teammate cards, and matching scores are typed demonstration data (`src/components/landing/content.ts`). The `/workspace` route uses only live Supabase data when configured; otherwise it displays an explicit setup notice and never renders demo records. Teammate matching in the workspace is a deterministic, explainable skill/interest scoring algorithm (`src/lib/product/matching.ts`) — no external AI analysis is claimed. There is no official contact service connected yet.
+The landing page's project catalog and the `/workspace` route use only live Supabase data; when the service is unconfigured they display an explicit setup or unavailable notice and never render demonstration records. Teammate matching in the workspace is a deterministic, explainable skill/interest scoring algorithm (`src/lib/product/matching.ts`) — no external AI analysis is claimed. There is no official contact service connected yet.
 
 ## Development
 
@@ -64,4 +64,4 @@ bun run test
 bun run build
 ```
 
-The landing experience is organized into reusable sections under `src/components/landing/`. Bilingual content and typed demonstration data live in `content.ts`; presentation tokens and motion styles live in `src/styles.css`. Campus drawings are bundled in `public/campus/`. The typed data layer (`src/lib/product/`) and SQL migration (`supabase/migrations/`) back the bilingual workspace under `src/components/workspace/`; Vitest covers scoring, validation, and repository behavior with an in-memory Supabase client stub.
+The landing experience is organized into reusable sections under `src/components/landing/`. Bilingual copy lives in `content.ts`; presentation tokens and motion styles live in `src/styles.css`. Campus drawings are bundled in `public/campus/`. The typed data layer (`src/lib/product/`) and SQL migrations (`supabase/migrations/`) back the live landing projects and the bilingual workspace under `src/components/workspace/`; Vitest covers scoring, validation, and repository behavior with an in-memory Supabase client stub.

@@ -1772,6 +1772,15 @@ html.is-scrolling .site-header {
   background: color-mix(in oklch, var(--foreground) 7%, transparent);
   font: 9px var(--font-brand);
 }
+.project-state {
+  margin: 28px 0 0;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
 .projects {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

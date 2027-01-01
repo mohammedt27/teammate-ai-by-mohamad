@@ -54,11 +54,10 @@ export function NetworkVisualization({ language }: { language: Language }) {
   return (
     <div className="network-wrap universe-wrap" ref={wrapRef}>
       <div className="network-topline">
-        <span className="demo-label">
+        <span>
           <Sparkles size={12} />
-          {t.demo}
+          {t.networkLabel}
         </span>
-        <span>{t.networkLabel}</span>
       </div>
       <div className="network-scene" dir="ltr">
         <div className="network-grid" aria-hidden="true" />
@@ -151,15 +150,6 @@ export function NetworkVisualization({ language }: { language: Language }) {
             </button>
           );
         })}
-        <div className="network-score" dir={language === "ar" ? "rtl" : "ltr"}>
-          <span className="match-icon">
-            <Sparkles size={16} />
-          </span>
-          <div>
-            <strong>94% · {t.networkMatch}</strong>
-            <small>{t.networkMatchNote}</small>
-          </div>
-        </div>
       </div>
       <div className="network-detail" key={`${language}-${active}`} aria-live="polite">
         <span className="network-detail-icon">

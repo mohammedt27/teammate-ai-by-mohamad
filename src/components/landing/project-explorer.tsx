@@ -1,26 +1,36 @@
 import { Suspense, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, BrainCircuit, FlaskConical, Leaf, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, BrainCircuit, Leaf, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/lazy-dialog";
 import { TiltCard } from "@/components/motion";
-import { copy, filterProjects, type Language, type Project, type ProjectFilter } from "./content";
+import { usePublicProjects } from "@/lib/product/hooks";
+import type { ProjectWithContext } from "@/lib/product/types";
+import { copy, type Language, type ProjectFilter } from "./content";
 import { Reveal } from "./motion";
 
 const filters: ProjectFilter[] = ["all", "ai", "green", "community"];
 
+const categoryIcons = {
+  ai: BrainCircuit,
+  green: Leaf,
+  community: Users,
+} as const;
+
 function ProjectCard({
-  project,
+  item,
   language,
   onSelect,
   index,
 }: {
-  project: Project;
+  item: ProjectWithContext;
   language: Language;
-  onSelect: (project: Project) => void;
+  onSelect: (item: ProjectWithContext) => void;
   index: number;
 }) {
   const t = copy[language];
-  const Icon = project.type === "ai" ? BrainCircuit : project.type === "green" ? Leaf : Users;
+  const { project } = item;
+  const Icon = categoryIcons[project.category] ?? Users;
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
   return (
     <TiltCard>
@@ -32,12 +42,12 @@ function ProjectCard({
           <span className="project-icon">
             <Icon size={24} />
           </span>
-          <span className="project-status">{t.recruiting}</span>
+          <span className="project-status">{t.projectStatus[project.status]}</span>
         </div>
-        <h3>{project.name[language]}</h3>
-        <p>{project.description[language]}</p>
+        <h3>{project.title}</h3>
+        <p>{project.summary}</p>
         <div className="tags" dir="ltr">
-          {project.skills.map((skill) => (
+          {project.required_skills.map((skill) => (
             <span className="tag" key={skill}>
               {skill}
             </span>
@@ -46,9 +56,9 @@ function ProjectCard({
         <div className="project-bottom">
           <span className="team-size">
             <Users size={15} />
-            {project.members} {t.members}
+            {item.memberCount}/{project.max_members} {t.members}
           </span>
-          <Button variant="ghost" onClick={() => onSelect(project)}>
+          <Button variant="ghost" onClick={() => onSelect(item)}>
             {t.details}
             <Arrow size={14} />
           </Button>
@@ -60,14 +70,24 @@ function ProjectCard({
 
 export function ProjectExplorer({ language }: { language: Language }) {
   const [filter, setFilter] = useState<ProjectFilter>("all");
-  const [selected, setSelected] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<ProjectWithContext | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const selectProject = (project: Project) => {
-    setSelected(project);
+  const selectProject = (item: ProjectWithContext) => {
+    setSelected(item);
     setDetailOpen(true);
   };
   const t = copy[language];
-  const visibleProjects = filterProjects(filter);
+  const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
+  const projectsQuery = usePublicProjects();
+
+  const allProjects = projectsQuery.data?.ok ? projectsQuery.data.data : [];
+  const visibleProjects =
+    filter === "all" ? allProjects : allProjects.filter((item) => item.project.category === filter);
+
+  const countFor = (item: ProjectFilter) =>
+    item === "all"
+      ? allProjects.length
+      : allProjects.filter((entry) => entry.project.category === item).length;
 
   return (
     <section className="section shell" id="projects">
@@ -78,10 +98,6 @@ export function ProjectExplorer({ language }: { language: Language }) {
             <h2>{t.projectTitle}</h2>
             <p>{t.projectSubtitle}</p>
           </div>
-          <span className="demo-label">
-            <FlaskConical size={13} />
-            {t.demo}
-          </span>
         </div>
       </Reveal>
       <Reveal delay={80}>
@@ -94,22 +110,32 @@ export function ProjectExplorer({ language }: { language: Language }) {
               onClick={() => setFilter(item)}
             >
               {t.filters[item]}
-              <span>{filterProjects(item).length}</span>
+              <span>{countFor(item)}</span>
             </button>
           ))}
         </div>
       </Reveal>
-      <div className="projects" key={`${language}-${filter}`} aria-live="polite">
-        {visibleProjects.map((project, index) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            language={language}
-            onSelect={selectProject}
-            index={index}
-          />
-        ))}
-      </div>
+      {projectsQuery.isPending ? (
+        <p className="project-state">{t.projectLoading}</p>
+      ) : !projectsQuery.data?.ok ? (
+        <p className="project-state">{t.projectUnavailable}</p>
+      ) : allProjects.length === 0 ? (
+        <p className="project-state">{t.projectEmpty}</p>
+      ) : visibleProjects.length === 0 ? (
+        <p className="project-state">{t.projectEmpty}</p>
+      ) : (
+        <div className="projects" key={`${language}-${filter}`} aria-live="polite">
+          {visibleProjects.map((item, index) => (
+            <ProjectCard
+              key={item.project.id}
+              item={item}
+              language={language}
+              onSelect={selectProject}
+              index={index}
+            />
+          ))}
+        </div>
+      )}
       {selected !== null && (
         <Suspense fallback={null}>
           <Dialog
@@ -119,25 +145,27 @@ export function ProjectExplorer({ language }: { language: Language }) {
             }}
           >
             <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
-              {selected && (
-                <>
-                  <span className="demo-label w-fit">
-                    <FlaskConical size={13} />
-                    {t.demo}
+              <DialogTitle>{selected.project.title}</DialogTitle>
+              <DialogDescription>{selected.project.summary}</DialogDescription>
+              <p className="text-sm text-muted-foreground">
+                {t.projectStatus[selected.project.status]} · {selected.memberCount}/
+                {selected.project.max_members} {t.members}
+                {selected.ownerName ? ` · ${t.projectOwner}: ${selected.ownerName}` : ""}
+              </p>
+              <h3 className="text-sm font-medium">{t.skills}</h3>
+              <div className="tags" dir="ltr">
+                {selected.project.required_skills.map((skill) => (
+                  <span className="tag" key={skill}>
+                    {skill}
                   </span>
-                  <DialogTitle>{selected.name[language]}</DialogTitle>
-                  <DialogDescription>{selected.description[language]}</DialogDescription>
-                  <h3 className="text-sm font-medium">{t.skills}</h3>
-                  <div className="tags" dir="ltr">
-                    {selected.skills.map((skill) => (
-                      <span className="tag" key={skill}>
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground">{t.demoText}</p>
-                </>
-              )}
+                ))}
+              </div>
+              <Button asChild variant="hero">
+                <Link to="/workspace">
+                  {t.projectOpenWorkspace}
+                  <Arrow />
+                </Link>
+              </Button>
             </DialogContent>
           </Dialog>
         </Suspense>

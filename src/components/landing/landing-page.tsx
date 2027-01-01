@@ -46,10 +46,8 @@ import { copy, type Language } from "./content";
 import { useLanguage } from "@/components/language/language-provider";
 import { AboutSection } from "./about-section";
 import { NetworkVisualization } from "./network-visual";
-import { ProductPreview } from "./product-preview";
 import { ProjectExplorer } from "./project-explorer";
 import { Reveal } from "./motion";
-import { InnovationRadar } from "@/components/radar/innovation-radar";
 import { HeroTypography, SignatureTypography } from "./living-typography";
 import { useAuth } from "@/components/auth/auth-provider";
 import { authCopy } from "@/components/auth/auth-copy";
@@ -76,7 +74,7 @@ function Brand() {
 const stepIcons = [Search, UserRoundSearch, Rocket];
 const featureIcons = [BrainCircuit, GraduationCap, Search, Users, Layers3, Handshake];
 const audienceIcons = [GraduationCap, Code2, Lightbulb, Rocket];
-const anchors = ["home", "innovation-radar", "projects", "how-it-works", "about"];
+const anchors = ["home", "projects", "how-it-works", "about"];
 
 function SectionHeading({
   label,
@@ -139,9 +137,9 @@ export function LandingPage() {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState("home");
-  const [dialog, setDialog] = useState<"auth" | "preview" | "contact" | null>(null);
+  const [dialog, setDialog] = useState<"auth" | "contact" | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const openDialog = (kind: "auth" | "preview" | "contact") => {
+  const openDialog = (kind: "auth" | "contact") => {
     setDialog(kind);
     setDialogOpen(true);
   };
@@ -412,8 +410,6 @@ export function LandingPage() {
 
         <EnergyFlow variant="cyan" />
 
-        <ProductPreview language={language} />
-        <InnovationRadar language={language} onOpenPreview={() => openDialog("preview")} />
         <EnergyFlow variant="violet" />
         <ProjectExplorer language={language} />
 
@@ -499,7 +495,7 @@ export function LandingPage() {
           />
         </Suspense>
       )}
-      {(dialog === "contact" || dialog === "preview") && (
+      {dialog === "contact" && (
         <Suspense fallback={null}>
           <Dialog
             open={dialogOpen}
@@ -508,15 +504,11 @@ export function LandingPage() {
             }}
           >
             <DialogContent className="preview-dialog" dir={language === "ar" ? "rtl" : "ltr"}>
-              <span className="feature-icon">{dialog === "contact" ? <Mail /> : <Rocket />}</span>
-              <DialogTitle>{dialog === "contact" ? t.contactTitle : t.comingTitle}</DialogTitle>
-              <DialogDescription>
-                {dialog === "contact" ? t.contactText : t.comingText}
-              </DialogDescription>
-              <Button variant="hero" onClick={discover}>
-                {t.back}
-                <Arrow />
-              </Button>
+              <span className="feature-icon">
+                <Mail />
+              </span>
+              <DialogTitle>{t.contactTitle}</DialogTitle>
+              <DialogDescription>{t.contactText}</DialogDescription>
             </DialogContent>
           </Dialog>
         </Suspense>

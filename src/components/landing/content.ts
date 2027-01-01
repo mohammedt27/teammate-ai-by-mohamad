@@ -6,7 +6,7 @@ export const defaultLanguage: Language = "ar";
 
 export const copy = {
   ar: {
-    nav: ["الرئيسية", "رادار الابتكار", "اكتشف المشاريع", "كيف تعمل المنصة؟", "عن المنصة"],
+    nav: ["الرئيسية", "اكتشف المشاريع", "كيف تعمل المنصة؟", "عن المنصة"],
     login: "تسجيل الدخول",
     signup: "إنشاء حساب",
     badge: "أفكار طموحة. أشخاص استثنائيون.",
@@ -21,8 +21,6 @@ export const copy = {
     audiences: ["الطلاب", "المطورون", "المبتكرون", "صنّاع المشاريع"],
     networkLabel: "شبكة TEAMMATE التفاعلية",
     networkHint: "اختر أي عقدة لاستكشاف العلاقة بين أصحاب الفكرة والمهارات والفرق.",
-    networkMatch: "تطابق توضيحي",
-    networkMatchNote: "مثال مرئي وليس تحليلاً حقيقياً",
     networkNodes: {
       people: "الأشخاص",
       skills: "المهارات",
@@ -40,7 +38,7 @@ export const copy = {
       teams: { title: "فريق أوضح من البداية", text: "اجمع الأدوار المناسبة حول هدف مشترك." },
       ai: {
         title: "ذكاء يساعدك على الاختيار",
-        text: "توضيح بصري لتجربة التوصيات المستقبلية، دون تشغيل تحليل فعلي.",
+        text: "توصيات حقيقية مبنية على المهارات والاهتمامات داخل مساحة العمل.",
       },
     },
     howLabel: "من الفكرة إلى الفريق",
@@ -60,7 +58,7 @@ export const copy = {
         description:
           "توصيات مستقبلية تربطك بأشخاص تتكامل مهاراتهم مع مهاراتك، وتلتقي اهتماماتهم مع طموحك.",
         details:
-          "ستعتمد التوصيات عند إطلاقها على المهارات والاهتمامات والأدوار المطلوبة. النتائج المعروضة حالياً بيانات توضيحية ثابتة.",
+          "تُحسب التوصيات داخل مساحة العمل من المهارات والاهتمامات الحقيقية للملفات والمشاريع المنشورة.",
       },
       {
         title: "مجتمعات جامعية",
@@ -72,7 +70,7 @@ export const copy = {
         title: "مشاريع تستحق وقتك",
         description: "اكتشف أفكاراً ملهمة ومشاريع حقيقية تبحث عن مساهمتك.",
         details:
-          "استخدم المرشحات لاستكشاف المشاريع حسب مجالها، ثم افتح بطاقة المشروع لمعرفة مهاراته المطلوبة.",
+          "المشاريع المعروضة هنا مشاريع حقيقية منشورة من المستخدمين، ويمكنك تصفيتها حسب المجال وفتح تفاصيلها.",
       },
       {
         title: "فرق متكاملة، من البداية",
@@ -84,7 +82,7 @@ export const copy = {
         title: "توصيات حسب المهارات",
         description: "اعثر على فرص تناسب خبراتك وتساعدك على تطويرها.",
         details:
-          "ستربط التجربة المستقبلية كل مهارة بفرص وأشخاص مناسبين، بدلاً من الاعتماد على عدد المتابعين.",
+          "تربط مساحة العمل كل مهارة بملفات ومشاريع مناسبة بدلاً من الاعتماد على عدد المتابعين.",
       },
       {
         title: "فرص للتعاون",
@@ -94,27 +92,15 @@ export const copy = {
     ],
     showMore: "اعرف المزيد",
     showLess: "إخفاء التفاصيل",
-    preview: {
-      label: "لمحة من تجربة المنصة",
-      title: "فريقك القادم، بصورة أوضح",
-      subtitle: "استكشف كيف ستبدو التوصيات وتشكيل الفريق داخل مساحة العمل.",
-      workspace: "مساحة اكتشاف الزملاء",
-      recommended: "زملاء مقترحون",
-      matchScore: "تطابق توضيحي",
-      selected: "الملف المحدد",
-      teamComposition: "تشكيل الفريق",
-      rolesFilled: "3 من 4 أدوار ممثلة",
-      openRole: "إدارة المنتج — دور شاغر",
-      basedOn: "لماذا هذا الاقتراح؟",
-      disclaimer:
-        "جميع الملفات والنتائج والتوصيات هنا بيانات توضيحية ثابتة. لا يعمل تحليل ذكاء اصطناعي ولا تُرسل أي بيانات.",
-      stats: ["مشاريع توضيحية", "ملفات توضيحية", "مهارات ممثلة"],
-    },
-    projectLabel: "قد تكون هذه بدايتك",
+    projectLabel: "مشاريع حقيقية من المستخدمين",
     projectTitle: "مشاريع تبحث عن أشخاص مثلك",
-    projectSubtitle: "اكتشف الفكرة التي تلهمك، والفريق الذي يكملك.",
-    demo: "بيانات توضيحية",
-    recruiting: "يبحث عن أعضاء",
+    projectSubtitle: "مشاريع حقيقية منشورة من مستخدمي المنصة، محدّثة مباشرة من قاعدة البيانات.",
+    projectLoading: "جارٍ تحميل المشاريع…",
+    projectEmpty: "لا توجد مشاريع منشورة بعد — أنشئ أول مشروع حقيقي من مساحة العمل.",
+    projectUnavailable: "تعذّر جلب المشاريع — الخدمة غير متصلة حالياً.",
+    projectOwner: "صاحب المشروع",
+    projectOpenWorkspace: "افتح في مساحة العمل",
+    projectStatus: { recruiting: "يبحث عن أعضاء", active: "قيد التنفيذ", completed: "مكتمل" },
     members: "أعضاء",
     details: "تفاصيل المشروع",
     filterLabel: "تصفية المشاريع",
@@ -171,19 +157,13 @@ export const copy = {
     contactPlaceholder: "قنوات التواصل ستتوفر عند الإطلاق",
     language: "اللغة",
     languageAction: "Switch to English",
-    comingTitle: "بداية عظيمة، قريباً",
-    comingText:
-      "المنصة في مرحلة المعاينة — يمكنك الآن إنشاء حساب وتسجيل الدخول. هذه الميزة قريباً، وفي الوقت الحالي يمكنك استكشاف نماذج المشاريع والتعرّف على المنصة.",
     contactTitle: "التواصل، قريباً",
     contactText:
       "لم تُضف قنوات تواصل رسمية بعد. لن نطلب بياناتك أو ننشئ نموذجاً غير متصل بخدمة حقيقية.",
-    back: "استكشف نماذج المشاريع",
-    demoText:
-      "هذا مشروع توضيحي لعرض تجربة المنصة، وليس فرصة انضمام فعلية. ستكون تفاصيل الفرق وطلبات الانضمام متاحة عند إطلاق المنصة.",
     skills: "المهارات المطلوبة",
   },
   en: {
-    nav: ["Home", "Innovation Radar", "Discover projects", "How it works", "About"],
+    nav: ["Home", "Discover projects", "How it works", "About"],
     login: "Log in",
     signup: "Sign up",
     badge: "Ambitious ideas. Exceptional people.",
@@ -198,8 +178,6 @@ export const copy = {
     audiences: ["Students", "Developers", "Innovators", "Project creators"],
     networkLabel: "TEAMMATE interactive network",
     networkHint: "Select a node to explore how people, skills, and teams connect.",
-    networkMatch: "Demonstration match",
-    networkMatchNote: "A visual example, not a real analysis",
     networkNodes: {
       people: "People",
       skills: "Skills",
@@ -226,7 +204,7 @@ export const copy = {
       },
       ai: {
         title: "AI to guide your choice",
-        text: "A visual preview of future recommendations, with no live analysis running.",
+        text: "Real recommendations based on your skills and interests inside the workspace.",
       },
     },
     howLabel: "From idea to team",
@@ -252,7 +230,7 @@ export const copy = {
         description:
           "Future recommendations will connect you with people whose skills complement yours and whose interests meet your ambition.",
         details:
-          "At launch, recommendations will use skills, interests, and required roles. All results currently shown are static demonstration data.",
+          "Recommendations in the workspace are calculated from the real skills and interests of published profiles and projects.",
       },
       {
         title: "University communities",
@@ -266,7 +244,7 @@ export const copy = {
         description:
           "Discover inspiring ideas and meaningful projects looking for your contribution.",
         details:
-          "Use filters to explore projects by field, then open a project card to see its required skills.",
+          "Projects shown here are published by real users—filter them by field and open a card to see its required skills.",
       },
       {
         title: "Balanced teams, from day one",
@@ -279,7 +257,7 @@ export const copy = {
         title: "Skills-based recommendations",
         description: "Find opportunities that match your experience and help you grow.",
         details:
-          "The future experience will connect each skill with relevant opportunities and people instead of focusing on follower counts.",
+          "The workspace connects each skill with relevant profiles and projects instead of focusing on follower counts.",
       },
       {
         title: "Collaboration opportunities",
@@ -290,27 +268,15 @@ export const copy = {
     ],
     showMore: "Learn more",
     showLess: "Show less",
-    preview: {
-      label: "A look inside the platform",
-      title: "A clearer view of your next team",
-      subtitle: "Explore how recommendations and team composition could appear in your workspace.",
-      workspace: "Teammate discovery workspace",
-      recommended: "Recommended teammates",
-      matchScore: "Demo match",
-      selected: "Selected profile",
-      teamComposition: "Team composition",
-      rolesFilled: "3 of 4 roles represented",
-      openRole: "Product management — open role",
-      basedOn: "Why this suggestion?",
-      disclaimer:
-        "Every profile, score, and recommendation here is static demonstration data. No AI analysis is running and no data is sent.",
-      stats: ["Demo projects", "Demo profiles", "Skills represented"],
-    },
-    projectLabel: "This could be your beginning",
+    projectLabel: "Real projects from the community",
     projectTitle: "Projects looking for people like you",
-    projectSubtitle: "Discover the idea that inspires you and the team that complements you.",
-    demo: "Demonstration data",
-    recruiting: "Seeking members",
+    projectSubtitle: "Real projects published by TEAMMATE AI users, loaded live from the database.",
+    projectLoading: "Loading projects…",
+    projectEmpty: "No projects published yet — create the first real project from the workspace.",
+    projectUnavailable: "Projects could not be loaded — the service is not connected right now.",
+    projectOwner: "Project owner",
+    projectOpenWorkspace: "Open in workspace",
+    projectStatus: { recruiting: "Recruiting", active: "In progress", completed: "Completed" },
     members: "members",
     details: "Project details",
     filterLabel: "Filter projects",
@@ -369,103 +335,9 @@ export const copy = {
     contactPlaceholder: "Official contact channels are coming at launch",
     language: "Language",
     languageAction: "التبديل إلى العربية",
-    comingTitle: "A great beginning, coming soon",
-    comingText:
-      "The platform is in preview — you can create an account and log in now. This feature is coming soon; meanwhile you can explore sample projects and learn about the platform.",
     contactTitle: "Contact is coming soon",
     contactText:
       "Official contact channels have not been added yet. We will not ask for your details or show a form that is not connected to a real service.",
-    back: "Explore sample projects",
-    demoText:
-      "This is a demonstration project, not a real opportunity to join. Team details and applications will be available when the platform launches.",
     skills: "Skills needed",
   },
 };
-
-export type Project = {
-  id: string;
-  name: Record<Language, string>;
-  description: Record<Language, string>;
-  skills: readonly string[];
-  members: number;
-  type: ProjectType;
-};
-
-export const projects = [
-  {
-    id: "learning",
-    name: { ar: "مُعين — مساعد التعلّم الذكي", en: "Mueen — AI learning assistant" },
-    description: {
-      ar: "منصة تعليمية تستخدم الذكاء الاصطناعي لتبسيط المواد الجامعية وتقديم تجربة تعلّم تناسب كل طالب.",
-      en: "An educational platform using AI to simplify university subjects and personalize learning for every student.",
-    },
-    skills: ["Python", "React", "UI/UX"],
-    members: 3,
-    type: "ai",
-  },
-  {
-    id: "green",
-    name: { ar: "أثر — نحو حرم جامعي مستدام", en: "Athar — a sustainable campus" },
-    description: {
-      ar: "تطبيق يشجّع الطلاب على تبنّي عادات مستدامة، وقياس أثرهم البيئي من خلال تحديات جماعية.",
-      en: "An app encouraging sustainable habits and measuring students’ environmental impact through team challenges.",
-    },
-    skills: ["Flutter", "Firebase", "Design"],
-    members: 4,
-    type: "green",
-  },
-  {
-    id: "skills",
-    name: { ar: "تبادل — مجتمع لتبادل المهارات", en: "Tabadol — a skill-sharing community" },
-    description: {
-      ar: "مساحة تجمع الطلاب لتبادل الخبرات والمهارات، من البرمجة والتصميم إلى صناعة المحتوى.",
-      en: "A space for students to exchange expertise, from coding and design to content creation.",
-    },
-    skills: ["Next.js", "Node.js", "UI/UX"],
-    members: 2,
-    type: "community",
-  },
-] as const satisfies readonly Project[];
-
-export function filterProjects(filter: ProjectFilter): readonly Project[] {
-  return filter === "all" ? projects : projects.filter((project) => project.type === filter);
-}
-
-export const teammates = [
-  {
-    id: "sara",
-    initials: "SA",
-    name: { ar: "سارة أحمد", en: "Sara Ahmed" },
-    role: { ar: "مصممة تجربة وواجهات", en: "Product & UI/UX designer" },
-    skills: ["UI/UX", "Figma", "Research"],
-    match: 94,
-    reason: {
-      ar: "خبرتها في البحث والتصميم تكمل احتياج مشروع مُعين إلى تجربة تعلّم أكثر وضوحاً.",
-      en: "Her research and design experience complements Mueen’s need for a clearer learning experience.",
-    },
-  },
-  {
-    id: "omar",
-    initials: "OM",
-    name: { ar: "عمر خالد", en: "Omar Khaled" },
-    role: { ar: "مطور واجهات أمامية", en: "Front-end developer" },
-    skills: ["React", "TypeScript", "CSS"],
-    match: 89,
-    reason: {
-      ar: "مهاراته في React وTypeScript تناسب بناء واجهة تفاعلية قابلة للتوسع.",
-      en: "His React and TypeScript skills fit an interactive interface designed to scale.",
-    },
-  },
-  {
-    id: "layla",
-    initials: "LA",
-    name: { ar: "ليلى علي", en: "Layla Ali" },
-    role: { ar: "مهندسة ذكاء اصطناعي", en: "AI engineer" },
-    skills: ["Python", "NLP", "FastAPI"],
-    match: 86,
-    reason: {
-      ar: "خبرتها في Python ومعالجة اللغة تتوافق مع مسار المساعد التعليمي التوضيحي.",
-      en: "Her Python and language-processing experience aligns with the demo learning assistant.",
-    },
-  },
-] as const;

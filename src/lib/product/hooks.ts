@@ -8,6 +8,7 @@ import type {
   ProjectInput,
   ProjectPatch,
   ProjectRecord,
+  ProjectWithContext,
   WorkspaceData,
 } from "./types";
 
@@ -24,6 +25,17 @@ export function useProductSession() {
 
 export function workspaceKey(userId: string) {
   return ["workspace", userId] as const;
+}
+
+/** Live published projects for the public landing page (no demo fallback). */
+export function usePublicProjects() {
+  return useQuery<DataResult<ProjectWithContext[]>>({
+    queryKey: ["public-projects"],
+    queryFn: async () => {
+      const repo = await getProductRepository();
+      return repo ? repo.listProjects("all") : productNotConfigured;
+    },
+  });
 }
 
 export function useWorkspaceData() {
