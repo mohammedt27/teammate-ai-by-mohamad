@@ -161,6 +161,7 @@ function makeProfile(id: string, overrides: Partial<Profile> = {}): Row {
     skills: ["React"],
     interests: ["AI"],
     language: "ar",
+    profile_role: "collaborator",
     onboarding_completed: true,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
@@ -205,6 +206,7 @@ describe("SupabaseProductRepository", () => {
       skills: [],
       interests: [],
       language: "ar",
+      profile_role: "owner",
       onboarding_completed: true,
     });
     expect(invalid.ok).toBe(false);
@@ -217,12 +219,14 @@ describe("SupabaseProductRepository", () => {
       skills: [" React ", "react", "Python"],
       interests: ["Education"],
       language: "en",
+      profile_role: "owner",
       onboarding_completed: true,
     });
     expect(saved.ok).toBe(true);
     if (!saved.ok) return;
     expect(saved.data.skills).toEqual(["React", "Python"]);
     expect(saved.data.display_name).toBe("Owner");
+    expect(saved.data.profile_role).toBe("owner");
   });
 
   it("builds project context with membership, applications and owner review rights", async () => {

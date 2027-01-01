@@ -3,6 +3,7 @@ import type { ProjectType } from "@/components/landing/content";
 export type { ProjectType };
 
 export type LanguageCode = "ar" | "en";
+export type ProfileRole = "owner" | "collaborator";
 export type ProjectStatus = "recruiting" | "active" | "completed";
 export type ApplicationStatus = "pending" | "accepted" | "rejected";
 
@@ -15,6 +16,7 @@ export interface Profile {
   skills: string[];
   interests: string[];
   language: LanguageCode;
+  profile_role: ProfileRole | null;
   onboarding_completed: boolean;
   created_at: string;
   updated_at: string;
@@ -58,6 +60,7 @@ export interface ProfileInput {
   skills: string[];
   interests: string[];
   language: LanguageCode;
+  profile_role: ProfileRole;
   onboarding_completed: boolean;
 }
 

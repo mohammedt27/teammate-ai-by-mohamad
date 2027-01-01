@@ -190,6 +190,11 @@ export function WorkspacePage() {
                 <p className="ws-muted">{t.overview.subtitle}</p>
               </div>
               <div className="ws-profile-tags">
+                {data.profile.profile_role && (
+                  <span className="ws-chip ws-chip--accent">
+                    {t.overview.roles[data.profile.profile_role]}
+                  </span>
+                )}
                 {data.profile.university && (
                   <span className="ws-chip">{data.profile.university}</span>
                 )}

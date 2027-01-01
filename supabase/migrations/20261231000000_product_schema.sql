@@ -17,6 +17,7 @@ create table if not exists public.profiles (
   skills text[] not null default '{}',
   interests text[] not null default '{}',
   language text not null default 'ar' check (language in ('ar', 'en')),
+  profile_role text check (profile_role is null or profile_role in ('owner', 'collaborator')),
   onboarding_completed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

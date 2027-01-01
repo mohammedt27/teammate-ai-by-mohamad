@@ -1,7 +1,8 @@
-import type { LanguageCode, ProfileInput, ProjectInput, ProjectType } from "./types";
+import type { LanguageCode, ProfileInput, ProfileRole, ProjectInput, ProjectType } from "./types";
 import { cleanTags } from "./matching";
 
 const CATEGORIES: readonly ProjectType[] = ["ai", "green", "community"];
+const PROFILE_ROLES: readonly ProfileRole[] = ["owner", "collaborator"];
 
 export function isProjectType(value: unknown): value is ProjectType {
   return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
@@ -9,6 +10,10 @@ export function isProjectType(value: unknown): value is ProjectType {
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return value === "ar" || value === "en";
+}
+
+export function isProfileRole(value: unknown): value is ProfileRole {
+  return typeof value === "string" && (PROFILE_ROLES as readonly string[]).includes(value);
 }
 
 export interface ValidationResult<T> {
@@ -26,6 +31,7 @@ export function validateProfileInput(input: ProfileInput): ValidationResult<Prof
   const major = input.major?.trim() ?? "";
   if (university.length > 120 || major.length > 120) return { ok: false, error: "validation" };
   if (!isLanguageCode(input.language)) return { ok: false, error: "validation" };
+  if (!isProfileRole(input.profile_role)) return { ok: false, error: "validation" };
 
   return {
     ok: true,
@@ -37,6 +43,7 @@ export function validateProfileInput(input: ProfileInput): ValidationResult<Prof
       skills: cleanTags(input.skills ?? []),
       interests: cleanTags(input.interests ?? []),
       language: input.language,
+      profile_role: input.profile_role,
       onboarding_completed: Boolean(input.onboarding_completed),
     },
   };

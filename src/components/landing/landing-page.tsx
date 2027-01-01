@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -136,6 +136,7 @@ function FeatureCard({
 
 export function LandingPage() {
   const { language, toggleLanguage } = useLanguage();
+  const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState("home");
   const [dialog, setDialog] = useState<"auth" | "preview" | "contact" | null>(null);
@@ -149,6 +150,16 @@ export function LandingPage() {
   const t = copy[language];
   const tAuth = authCopy[language];
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
+
+  // Signed-in visitors go straight to the workspace (where role onboarding
+  // runs if their profile isn't complete) instead of seeing the auth dialog again.
+  const startJourney = () => {
+    if (status === "authenticated" && user) {
+      void navigate({ to: "/workspace" });
+      return;
+    }
+    openDialog("auth");
+  };
 
   // Warm the Radix dialog chunk after the landing page settles so preview
   // dialogs open instantly without blocking first render or hydration.
@@ -310,7 +321,7 @@ export function LandingPage() {
               <p className="hero-subtitle">{t.subtitle}</p>
               <div className="hero-actions">
                 <Magnetic strength={6}>
-                  <Button variant="hero" onClick={() => openDialog("auth")}>
+                  <Button variant="hero" onClick={startJourney}>
                     {t.start}
                     <Arrow />
                   </Button>
@@ -416,7 +427,7 @@ export function LandingPage() {
             <h2>{t.finalTitle}</h2>
             <p>{t.finalSubtitle}</p>
             <Magnetic strength={6}>
-              <Button variant="hero" onClick={() => openDialog("auth")}>
+              <Button variant="hero" onClick={startJourney}>
                 {t.finalButton}
                 <Arrow />
               </Button>
